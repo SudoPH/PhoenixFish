@@ -204,31 +204,18 @@ public final class PhoenixFish extends JavaPlugin {
 
     private void loadPluginResources() {
         try {
-            saveResource("fish.yml", false);
-            saveResource("rods.yml", false);
-            saveResource("custom_recipes.yml", false);
-            saveResource("baits.yml", false);
+            // saveResource(name, false) logs a warning every startup when the
+            // file already exists ("Could not save ... because it already
+            // exists"). Only write the defaults on first run.
+            saveResourceIfMissing("fish.yml");
+            saveResourceIfMissing("rods.yml");
+            saveResourceIfMissing("custom_recipes.yml");
+            saveResourceIfMissing("baits.yml");
 
-            String configuredLang = getConfig().getString("settings.language", "en");
-            if (configuredLang != null && !configuredLang.trim().isEmpty()
-                    && !configuredLang.equalsIgnoreCase("en")) {
-                String fishResource = "fish_" + configuredLang.trim().toLowerCase() + ".yml";
-                if (getResource(fishResource) != null) {
-                    saveResource(fishResource, false);
-                } else {
-                    getLogger().info(fishResource + " bulunamadı (jar'da yok) — "
-                            + "varsayılan fish.yml kullanılacak. Bu uyarı normal: çeviri "
-                            + "dosyası sadece istenen dile sahip PhoenixFish sürümlerinde gelir.");
-                }
-
-                for (String prefix : new String[]{"rods_", "baits_", "custom_recipes_"}) {
-                    String resource = prefix + configuredLang.trim().toLowerCase() + ".yml";
-                    if (getResource(resource) != null) {
-                        saveResource(resource, false);
-                        getLogger().info("Extracted bundled resource: " + resource);
-                    }
-                }
-            }
+            // Localized content is handled by ContentLanguageManager
+            // (lang/<code>/...), and gameplay data is always read from the
+            // root-level files above. The old fish_<lang>.yml / rods_<lang>.yml
+            // / baits_<lang>.yml extraction is no longer needed.
         } catch (IllegalArgumentException e) {
             String msg = messageManager != null ? messageManager.getPlainMessage("plugin_resource_save_error")
                     : "Resource save error: %error%";
@@ -236,8 +223,25 @@ public final class PhoenixFish extends JavaPlugin {
         }
     }
 
+    private void saveResourceIfMissing(String resourceName) {
+        if (getResource(resourceName) == null) {
+            return;
+        }
+        if (!new java.io.File(getDataFolder(), resourceName).exists()) {
+            saveResource(resourceName, false);
+        }
+    }
+
     private void setupDatabaseSystem() {
-        if (!xpEnabled && !discoveryEnabled) {
+        // Read the flags from config instead of the volatile fields. On the
+        // /pf reload path ensureDatabaseForReload() calls this method BEFORE
+        // reloadAll() updates xpEnabled/discoveryEnabled, so using the fields
+        // here made the guard see stale values and skip DB initialization
+        // entirely when an admin enabled persistence while it was disabled.
+        boolean wantXp = getConfig().getBoolean("xp-system.enabled", false);
+        boolean wantDiscovery = getConfig().getBoolean("settings.discovery-enabled", true);
+
+        if (!wantXp && !wantDiscovery) {
             getLogger().info("Database not initialized: both xp-system.enabled and "
                     + "settings.discovery-enabled are false. Set either to true to enable persistence.");
             return;
@@ -256,8 +260,8 @@ public final class PhoenixFish extends JavaPlugin {
 
             String msg = messageManager != null ? messageManager.getPlainMessage("plugin_db_active")
                     : "Database active (XP: %xp_status%, Discovery: %discovery_status%)";
-            getLogger().info(msg.replace("%xp_status%", String.valueOf(xpEnabled)).replace("%discovery_status%",
-                    String.valueOf(discoveryEnabled)));
+            getLogger().info(msg.replace("%xp_status%", String.valueOf(wantXp)).replace("%discovery_status%",
+                    String.valueOf(wantDiscovery)));
 
             this.cacheManager = new CacheManager(this);
             Bukkit.getPluginManager().registerEvents(cacheManager, this);

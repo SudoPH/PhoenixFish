@@ -17,3 +17,9 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Compiled Java bytecode (must never live in src/)
+*.class
+
+# Local, machine-specific notes
+.notes/

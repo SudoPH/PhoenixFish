@@ -241,27 +241,19 @@ public class FishManager {
     }
 
     public void loadFish() {
-        String lang = plugin.getMessageManager().getLanguage();
-        String fileName = "fish.yml";
-        if (lang != null && !lang.trim().isEmpty() && !lang.equalsIgnoreCase("en")) {
-            String candidate = "fish_" + lang.trim().toLowerCase() + ".yml";
-            File candidateFile = new File(plugin.getDataFolder(), candidate);
-            if (candidateFile.exists() || plugin.getResource(candidate) != null) {
-                fileName = candidate;
-            } else {
-                plugin.getLogger().info("fish_" + lang + ".yml bulunamadı — "
-                        + "varsayılan fish.yml (İngilizce) kullanılacak.");
-            }
-        }
-
-        File fishFile = new File(plugin.getDataFolder(), fileName);
+        // v1.9.2 — Gameplay data is ALWAYS loaded from the root-level fish.yml,
+        // exactly like baits.yml (BaitManager) and rods.yml (ItemFixer).
+        //
+        // The bundled fish_<lang>.yml files are display-name/lore-only overlays
+        // (see their header). Selecting them as the data file (old behaviour)
+        // silently discarded rarity, weight, price, material, biomes, etc. for
+        // every non-English language, because those keys do not exist there.
+        // Localized names/lore are resolved through ContentLanguageManager from
+        // lang/<code>/fish.yml, with English fallback.
+        File fishFile = new File(plugin.getDataFolder(), "fish.yml");
         if (!fishFile.exists()) {
-            fileName = "fish.yml";
+            plugin.saveResource("fish.yml", false);
             fishFile = new File(plugin.getDataFolder(), "fish.yml");
-            if (!fishFile.exists()) {
-                plugin.saveResource("fish.yml", false);
-                fishFile = new File(plugin.getDataFolder(), "fish.yml");
-            }
         }
 
         FileConfiguration fishConfig = YamlConfiguration.loadConfiguration(fishFile);
