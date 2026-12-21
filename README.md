@@ -871,7 +871,7 @@ Pull requests are also welcome.
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
 
-PhoenixFish is source-available and free to use under the **MIT + NO CLAUDE License (MITNC-1.0)**. See the [`LICENSE`](https://github.com/SudoPH/PhoenixFish/blob/main/LICENSE) file for the complete license text.
+PhoenixFish is **source-available**, not OSI-approved open source or FSF free software. It is licensed under the **MIT + NO CLAUDE License (MITNC-1.0)**, which grants MIT-style permissions to everyone except Anthropic, PBC and its affiliates. See the [`LICENSE`](https://github.com/SudoPH/PhoenixFish/blob/main/LICENSE) file for the complete license text.
 
 <br>
 
