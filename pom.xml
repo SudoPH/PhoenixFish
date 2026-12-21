@@ -10,6 +10,14 @@
     <packaging>jar</packaging>
     <name>PhoenixFish</name>
 
+    <licenses>
+        <license>
+            <name>MIT + NO CLAUDE License (MITNC-1.0)</name>
+            <url>https://github.com/the-shop/mitnc/blob/main/LICENSE</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
     <properties>
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

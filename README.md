@@ -10,7 +10,7 @@ A highly customizable, performance-focused fishing plugin for **Paper** and **Pu
 
 [![Latest release](https://img.shields.io/github/v/release/SudoPH/PhoenixFish?style=for-the-badge&color=38BDF8&label=Latest)](https://github.com/SudoPH/PhoenixFish/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/SudoPH/PhoenixFish/total?style=for-the-badge&color=22C55E&label=Downloads)](https://github.com/SudoPH/PhoenixFish/releases)
-[![License](https://img.shields.io/badge/License-GPLv3-F97316?style=for-the-badge)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg?style=for-the-badge)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20--%2026.1.3-62B47A?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-21%2B-ED8B00?style=flat-square)
@@ -869,7 +869,9 @@ Pull requests are also welcome.
 
 ## 📄 License
 
-PhoenixFish is open-source and free to use under the **GNU General Public License v3.0**. See the [`LICENSE`](https://github.com/SudoPH/PhoenixFish/blob/main/LICENSE) file for the complete license text.
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
+PhoenixFish is source-available and free to use under the **MIT + NO CLAUDE License (MITNC-1.0)**. See the [`LICENSE`](https://github.com/SudoPH/PhoenixFish/blob/main/LICENSE) file for the complete license text.
 
 <br>
 
