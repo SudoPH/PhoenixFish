@@ -18,9 +18,11 @@ from PIL import Image, ImageDraw
 
 from common import MINECRAFT_DIR, PHOENIXFISH_DIR, PREVIEW_DIR
 
-FONT_DIR = PHOENIXFISH_DIR / "font"
-SHEET_PATH = FONT_DIR / "minigame.png"
-FONT_JSON_PATH = FONT_DIR / "minigame.json"
+# Font bitmap providers resolve `file` under assets/<namespace>/textures/,
+# so `phoenixfish:font/minigame.png` must live in textures/font/.
+TEXTURE_FONT_DIR = PHOENIXFISH_DIR / "textures" / "font"
+SHEET_PATH = TEXTURE_FONT_DIR / "minigame.png"
+FONT_JSON_PATH = PHOENIXFISH_DIR / "font" / "minigame.json"
 DEFAULT_FONT_PATH = MINECRAFT_DIR / "font" / "default.json"
 
 CELL = 16
@@ -202,8 +204,8 @@ def build_sheet() -> Image.Image:
 
 
 def generate_ui() -> list[Path]:
-    FONT_DIR.mkdir(parents=True, exist_ok=True)
-    SHEET_PATH.parent.mkdir(parents=True, exist_ok=True)
+    TEXTURE_FONT_DIR.mkdir(parents=True, exist_ok=True)
+    FONT_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
     sheet = build_sheet()
     sheet.save(SHEET_PATH, "PNG", optimize=True)
 
@@ -223,6 +225,11 @@ def generate_ui() -> list[Path]:
         ]
     }
     FONT_JSON_PATH.write_text(json.dumps(font, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    # Remove the obsolete pre-fix location (assets/phoenixfish/font/minigame.png).
+    stale = PHOENIXFISH_DIR / "font" / "minigame.png"
+    if stale.exists():
+        stale.unlink()
 
     # Append our glyph provider before the vanilla default font providers so the
     # exact action-bar characters resolve to our pixel glyphs when this pack is

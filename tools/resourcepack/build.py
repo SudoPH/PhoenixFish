@@ -199,6 +199,34 @@ def validate_pack(items: list[ItemDef]) -> list[str]:
                 errors.append(f"{mat_file}: legacy override mismatch for {it.id}")
     report.append(f"dispatchers: {modern_count} modern (items/) + {legacy_count} legacy (models/item/)")
 
+    # --- font / GUI glyph providers
+    font_dir = ASSETS_DIR / "phoenixfish" / "font"
+    for json_file in sorted(list(font_dir.glob("*.json")) + [MINECRAFT_DIR / "font" / "default.json"]):
+        if not json_file.exists():
+            errors.append(f"missing font json {json_file}")
+            continue
+        try:
+            providers = json.loads(json_file.read_text(encoding="utf-8")).get("providers", [])
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"{json_file.name}: invalid JSON ({exc})")
+            continue
+        for provider in providers:
+            if provider.get("type") == "bitmap":
+                ref = provider.get("file", "")
+                ns = ref.split(":", 1)[0] if ":" in ref else "minecraft"
+                path = ref.split(":", 1)[1] if ":" in ref else ref
+                tex_rel = path if path.lower().endswith(".png") else f"{path}.png"
+                tex = ASSETS_DIR / ns / "textures" / tex_rel
+                if not tex.exists():
+                    errors.append(f"{json_file.name}: bitmap font texture missing: {tex.relative_to(ASSETS_DIR)}")
+                    continue
+                with Image.open(tex) as glyph_img:
+                    rows = provider.get("chars", [])
+                    cols_count = len(rows[0]) if rows else 0
+                    if cols_count == 0 or glyph_img.width % cols_count or glyph_img.height % len(rows):
+                        errors.append(f"{json_file.name}: glyph sheet {tex.name} {glyph_img.size} not divisible by {cols_count}x{len(rows)} grid")
+    report.append("font providers: default + minigame glyph sheet verified")
+
     pending = [it for it in items if it not in ready]
     by_kind: dict[str, int] = {}
     for it in ready:
