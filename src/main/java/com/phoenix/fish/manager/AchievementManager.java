@@ -42,6 +42,8 @@ public class AchievementManager {
 
     /** Per-player unlocked achievement IDs. */
     private final Map<UUID, Set<String>> unlocked = new ConcurrentHashMap<>();
+    /** Per-player catch counts by rarity, used by RARITY_COUNT achievements. */
+    private final Map<UUID, Map<Integer, Integer>> rarityCounts = new ConcurrentHashMap<>();
     private final Map<String, AchievementDef> definitions = new LinkedHashMap<>();
     private volatile boolean dirty = false;
 
@@ -131,11 +133,28 @@ public class AchievementManager {
         org.bukkit.configuration.file.YamlConfiguration cfg =
                 org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file);
         for (String uuidStr : cfg.getKeys(false)) {
+            if ("rarity-counts".equals(uuidStr)) continue;
             try {
                 UUID uuid = UUID.fromString(uuidStr);
                 Set<String> set = new HashSet<>(cfg.getStringList(uuidStr));
                 unlocked.put(uuid, set);
             } catch (IllegalArgumentException ignored) { }
+        }
+        ConfigurationSection rc = cfg.getConfigurationSection("rarity-counts");
+        if (rc != null) {
+            for (String uuidStr : rc.getKeys(false)) {
+                try {
+                    UUID uuid = UUID.fromString(uuidStr);
+                    Map<Integer, Integer> counts = rarityCounts.computeIfAbsent(uuid, k -> new ConcurrentHashMap<>());
+                    ConfigurationSection sec = rc.getConfigurationSection(uuidStr);
+                    if (sec != null) {
+                        for (String rarityStr : sec.getKeys(false)) {
+                            int rarity = Integer.parseInt(rarityStr);
+                            counts.put(rarity, Math.max(0, sec.getInt(rarityStr, 0)));
+                        }
+                    }
+                } catch (Exception ignored) { }
+            }
         }
     }
 
@@ -144,6 +163,11 @@ public class AchievementManager {
         org.bukkit.configuration.file.YamlConfiguration cfg = new org.bukkit.configuration.file.YamlConfiguration();
         for (Map.Entry<UUID, Set<String>> entry : unlocked.entrySet()) {
             cfg.set(entry.getKey().toString(), new ArrayList<>(entry.getValue()));
+        }
+        for (Map.Entry<UUID, Map<Integer, Integer>> entry : rarityCounts.entrySet()) {
+            for (Map.Entry<Integer, Integer> count : entry.getValue().entrySet()) {
+                cfg.set("rarity-counts." + entry.getKey() + "." + count.getKey(), count.getValue());
+            }
         }
         try {
             cfg.save(getFile());
@@ -169,13 +193,18 @@ public class AchievementManager {
         if (data == null) return;
 
         UUID uuid = player.getUniqueId();
+        if (fish != null && amountCaught > 0) {
+            rarityCounts.computeIfAbsent(uuid, k -> new ConcurrentHashMap<>())
+                    .merge(fish.rarity(), amountCaught, Integer::sum);
+            dirty = true;
+        }
         Set<String> playerUnlocked = unlocked.computeIfAbsent(uuid, k -> ConcurrentHashMap.newKeySet());
 
         for (AchievementDef def : definitions.values()) {
             String id = def.id().toLowerCase();
             if (playerUnlocked.contains(id)) continue;
 
-            boolean met = checkCondition(def, data, fish, amountCaught, isMutation);
+            boolean met = checkCondition(def, uuid, data, fish, amountCaught, isMutation);
             if (met) {
                 playerUnlocked.add(id);
                 unlockAchievement(player, def);
@@ -184,7 +213,7 @@ public class AchievementManager {
         }
     }
 
-    private boolean checkCondition(AchievementDef def, FishingData data,
+    private boolean checkCondition(AchievementDef def, UUID uuid, FishingData data,
             com.phoenix.fish.model.CustomFish fish, int amountCaught, boolean isMutation) {
         switch (def.type()) {
             case "TOTAL_CATCHS":
@@ -197,9 +226,8 @@ public class AchievementManager {
                 if (parts.length >= 3) {
                     int rarity = parseInt(parts[1], 0);
                     int count = parseInt(parts[2], 1);
-                    // rarity count'ı toplam yakalamadan çıkaramıyoruz —
-                    // şimdilik sadece "any rarity N yakala" olarak çalışır
-                    return data.getTotalCatches() >= count;
+                    Map<Integer, Integer> counts = rarityCounts.get(uuid);
+                    return counts != null && counts.getOrDefault(rarity, 0) >= count;
                 }
                 return false;
 
@@ -227,9 +255,8 @@ public class AchievementManager {
                 .getAchievementTitle(def.id(), def.id());
 
         // Chat message
-        player.sendMessage(miniMessage.deserialize(
-                "<gold><bold>★ Achievement Unlocked!</bold></gold> <white>"
-                        + localizedTitle + "</white> <dark_gray>— <gray>" + def.type()));
+        player.sendMessage(plugin.getMessageManager().getMessage("achievement_unlocked_chat", false,
+                Map.of("%title%", localizedTitle, "%type%", def.type())));
 
         // Title
         if (plugin.getConfig().getBoolean("features.achievements.show-title", true)) {
@@ -238,7 +265,7 @@ public class AchievementManager {
                     java.time.Duration.ofMillis(3000),
                     java.time.Duration.ofMillis(800));
             Title title = Title.title(
-                    miniMessage.deserialize("<gold><bold>★ ACHIEVEMENT!</bold></gold>"),
+                    plugin.getMessageManager().getMessage("achievement_title_big", false),
                     miniMessage.deserialize("<white>" + localizedTitle + "</white>"),
                     times);
             player.showTitle(title);
@@ -335,13 +362,16 @@ public class AchievementManager {
                         lore.add(miniMessage.deserialize(line));
                     }
                 } else {
-                    lore.add(miniMessage.deserialize("<gray>Type: <white>" + def.type()));
-                    lore.add(miniMessage.deserialize("<gray>Target: <white>" + def.target()));
-                    lore.add(miniMessage.deserialize("<gray>Tier: <white>" + def.tier()));
+                    lore.add(plugin.getMessageManager().getMessage("achievement_fallback_type", false,
+                            Map.of("%type%", def.type())));
+                    lore.add(plugin.getMessageManager().getMessage("achievement_fallback_target", false,
+                            Map.of("%target%", def.target())));
+                    lore.add(plugin.getMessageManager().getMessage("achievement_fallback_tier", false,
+                            Map.of("%tier%", def.tier())));
                 }
                 lore.add(miniMessage.deserialize(""));
-                lore.add(miniMessage.deserialize(
-                        isUnlocked ? "<green>✔ Unlocked" : "<dark_red>✖ Locked"));
+                lore.add(plugin.getMessageManager().getMessage(
+                        isUnlocked ? "achievement_unlocked" : "achievement_locked", false));
                 meta.lore(lore);
                 item.setItemMeta(meta);
             }
@@ -358,6 +388,7 @@ public class AchievementManager {
 
     public void clear(UUID uuid) {
         unlocked.remove(uuid);
+        rarityCounts.remove(uuid);
         dirty = true;
     }
 

@@ -25,6 +25,7 @@ public class ContainerFixTask extends BukkitRunnable {
     private int totalContainers = 0;
     private int totalRods = 0;
     private int totalBaits = 0;
+    private int totalFish = 0;
 
     public ContainerFixTask(PhoenixFish plugin, ItemFixer fixer, CommandSender notifyTo) {
         this.plugin = plugin;
@@ -66,6 +67,7 @@ public class ContainerFixTask extends BukkitRunnable {
                 int[] result = fixer.fixInventory(container.getInventory());
                 totalRods += result[0];
                 totalBaits += result[1];
+                totalFish += result[2];
             }
         }
     }
@@ -77,7 +79,8 @@ public class ContainerFixTask extends BukkitRunnable {
         Map<String, String> placeholders = Map.of(
                 "%containers%", String.valueOf(totalContainers),
                 "%rods%", String.valueOf(totalRods),
-                "%baits%", String.valueOf(totalBaits));
+                "%baits%", String.valueOf(totalBaits),
+                "%fish%", String.valueOf(totalFish));
 
         notifyTo.sendMessage(plugin.getMessageManager().getMessage("fixall_done_containers", true, placeholders));
     }

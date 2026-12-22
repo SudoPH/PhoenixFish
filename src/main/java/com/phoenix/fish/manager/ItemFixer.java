@@ -14,15 +14,17 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.io.File;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ItemFixer {
 
     public enum FixResult {
-        NONE, ROD, BAIT, FAILED
+        NONE, ROD, BAIT, FISH, FAILED
     }
 
     public record ItemIdentifier(Material material, int customModelData) {
@@ -32,6 +34,7 @@ public class ItemFixer {
     private final MiniMessage miniMessage;
     private final NamespacedKey rodKey;
     private final NamespacedKey baitKey;
+    private final NamespacedKey fishMutationKey;
 
     private final Map<ItemIdentifier, ConfigurationSection> rodCache;
     private final Map<String, ConfigurationSection> rodIdCache;
@@ -41,6 +44,7 @@ public class ItemFixer {
         this.miniMessage = MiniMessage.miniMessage();
         this.rodKey = new NamespacedKey(plugin, "luck_multiplier");
         this.baitKey = new NamespacedKey(plugin, "bait_id");
+        this.fishMutationKey = new NamespacedKey(plugin, "fish_mutation");
         this.rodCache = new ConcurrentHashMap<>();
         this.rodIdCache = new ConcurrentHashMap<>();
 
@@ -96,14 +100,15 @@ public class ItemFixer {
 
     public int[] fixInventory(Inventory inv) {
         if (inv == null)
-            return new int[] { 0, 0 };
+            return new int[] { 0, 0, 0 };
         return fixContents(inv.getContents(), inv);
     }
 
+    /** Returns counts as {rods, baits, fish} updated. */
     public int[] fixContents(ItemStack[] contents, Inventory inv) {
-        int rods = 0, baits = 0;
+        int rods = 0, baits = 0, fish = 0;
         if (contents == null)
-            return new int[] { 0, 0 };
+            return new int[] { 0, 0, 0 };
 
         for (int i = 0; i < contents.length; i++) {
             ItemStack item = contents[i];
@@ -119,10 +124,14 @@ public class ItemFixer {
                 baits++;
                 if (inv != null)
                     inv.setItem(i, item);
+            } else if (result == FixResult.FISH) {
+                fish++;
+                if (inv != null)
+                    inv.setItem(i, item);
             }
         }
 
-        return new int[] { rods, baits };
+        return new int[] { rods, baits, fish };
     }
 
     public FixResult fixItem(ItemStack itemInHand) {
@@ -147,6 +156,16 @@ public class ItemFixer {
                 double luck = rodSec.getDouble("luck-multiplier", 1.0);
                 meta.getPersistentDataContainer().set(rodKey, PersistentDataType.DOUBLE, luck);
                 return fixRod(itemInHand, meta);
+            }
+        }
+
+        // Fish items: refresh localized display name, base lore, mutation prefix
+        // and weight line while preserving the persisted weight/mutation data.
+        if (plugin.getFishManager() != null) {
+            NamespacedKey fishKey = plugin.getFishManager().getFishKey();
+            String fishId = meta.getPersistentDataContainer().get(fishKey, PersistentDataType.STRING);
+            if (fishId != null) {
+                return fixFish(itemInHand, meta, fishId);
             }
         }
 
@@ -200,38 +219,166 @@ public class ItemFixer {
         return null;
     }
 
-    private FixResult fixRod(ItemStack itemInHand, ItemMeta meta) {
-        ConfigurationSection rodSec = findRodByItem(itemInHand);
+    /** Markers used by old configs to store duplicated rod stat lore lines. */
+    private static final String[] ROD_STAT_MARKERS = {
+            "luck multiplier", "şans çarpanı", "幸运倍率",
+            "required fishing level", "gereken balıkçılık seviyesi", "gerekli balıkçılık seviyesi", "所需钓鱼等级"
+    };
 
-        if (rodSec == null)
-            return FixResult.FAILED;
+    private static String stripTags(String line) {
+        return line == null ? "" : line.replaceAll("<[^>]+>", "").trim();
+    }
 
-        // v1.8.5 — Localized display-name + lore via ContentLanguageManager.
+    private boolean isLegacyRodStatLine(String line) {
+        String plain = stripTags(line).toLowerCase(Locale.ROOT);
+        for (String marker : ROD_STAT_MARKERS) {
+            if (plain.contains(marker)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Drops the legacy hand-written blank + "Luck Multiplier" + "Required
+     * Fishing Level" block from configured lore. Those values used to be
+     * duplicated in rods.yml and every lang/&lt;code&gt;/rods.yml, so they drifted
+     * out of sync with the real luck-multiplier / fishing-level-requirement
+     * values. Stats are now generated from the actual config values.
+     */
+    private List<String> stripLegacyRodStatLines(List<String> lines) {
+        List<String> result = new ArrayList<>(lines == null ? List.of() : lines);
+        while (!result.isEmpty()) {
+            String last = result.get(result.size() - 1);
+            if (stripTags(last).isEmpty() || isLegacyRodStatLine(last)) {
+                result.remove(result.size() - 1);
+            } else {
+                break;
+            }
+        }
+        return result;
+    }
+
+    private static String formatLuck(double luck) {
+        BigDecimal decimal = BigDecimal.valueOf(luck).stripTrailingZeros();
+        if (decimal.scale() < 0) {
+            decimal = decimal.setScale(0);
+        }
+        String text = decimal.toPlainString();
+        if (!text.contains(".")) {
+            text += ".0";
+        }
+        return text;
+    }
+
+    /**
+     * Applies the shared rod display name, custom model data and lore.
+     * Lore = localized description lines + dynamically generated stat lines
+     * (luck multiplier and required fishing level from rods.yml).
+     */
+    private void applyRodMeta(ItemMeta meta, ConfigurationSection rodSec) {
         String rodId = findRodId(rodSec);
         String defaultRodName = plugin.getMessageManager().getPlainMessage("item_default_rod_name");
         String inlineName = rodSec.getString("display-name", defaultRodName);
         String localizedName = (rodId != null)
                 ? plugin.getContentLanguageManager().getRodName(rodId, inlineName)
                 : inlineName;
-        meta.displayName(miniMessage.deserialize(localizedName));
+        meta.displayName(ItemUtils.noItalic(miniMessage.deserialize(localizedName)));
+
         ItemUtils.applyCustomModelData(meta, rodSec);
+
+        // Custom rods shimmer with the enchantment glint; the vanilla default rod stays plain.
+        boolean customRod = rodSec.getInt("custom-model-data", 0) > 0;
+        meta.setEnchantmentGlintOverride(customRod ? Boolean.TRUE : null);
 
         List<String> inlineLore = rodSec.getStringList("lore");
         List<String> loreLines = (rodId != null)
                 ? plugin.getContentLanguageManager().getRodLore(rodId, inlineLore)
                 : inlineLore;
-        if (!loreLines.isEmpty()) {
-            List<Component> loreComponents = new ArrayList<>(loreLines.size());
-            for (String line : loreLines) {
-                loreComponents.add(miniMessage.deserialize(line));
-            }
-            meta.lore(loreComponents);
-        } else {
-            meta.lore(null);
+        List<String> descriptionLines = stripLegacyRodStatLines(loreLines);
+
+        double luck = rodSec.getDouble("luck-multiplier", 1.0);
+        int requiredLevel = Math.max(1, rodSec.getInt("fishing-level-requirement", 1));
+
+        List<Component> loreComponents = new ArrayList<>(descriptionLines.size() + 3);
+        for (String line : descriptionLines) {
+            loreComponents.add(ItemUtils.noItalic(miniMessage.deserialize(line)));
+        }
+        if (!loreComponents.isEmpty()) {
+            loreComponents.add(Component.empty());
+        }
+        loreComponents.add(ItemUtils.noItalic(miniMessage.deserialize(
+                plugin.getMessageManager().getPlainMessage("rod_lore_luck",
+                        Map.of("%luck%", formatLuck(luck))))));
+        loreComponents.add(ItemUtils.noItalic(miniMessage.deserialize(
+                plugin.getMessageManager().getPlainMessage("rod_lore_level",
+                        Map.of("%level%", String.valueOf(requiredLevel))))));
+        meta.lore(loreComponents);
+    }
+
+    private FixResult fixRod(ItemStack itemInHand, ItemMeta meta) {
+        ConfigurationSection rodSec = findRodByItem(itemInHand);
+
+        if (rodSec == null)
+            return FixResult.FAILED;
+
+        applyRodMeta(meta, rodSec);
+        itemInHand.setItemMeta(meta);
+        return FixResult.ROD;
+    }
+
+    /**
+     * Rebuilds a caught fish item's display name and lore using the currently
+     * loaded language pack. Dynamic lines (mutation prefix, weight) are
+     * regenerated from persisted PDC data so language switches/updates fix old
+     * fish items via /pf fix, /pf fixall and the automatic join/container scan.
+     */
+    @SuppressWarnings("deprecation")
+    private FixResult fixFish(ItemStack itemInHand, ItemMeta meta, String fishId) {
+        if (plugin.getFishManager() == null) {
+            return FixResult.FAILED;
+        }
+        com.phoenix.fish.model.CustomFish fish = plugin.getFishManager().getFishById(fishId);
+        if (fish == null || fish.itemStack() == null) {
+            return FixResult.FAILED;
+        }
+        ItemStack fresh = fish.itemStack();
+        ItemMeta freshMeta = fresh.getItemMeta();
+        if (freshMeta == null) {
+            return FixResult.FAILED;
+        }
+
+        meta.displayName(freshMeta.displayName());
+
+        List<Component> lore = new ArrayList<>();
+        String mutationType = meta.getPersistentDataContainer().get(fishMutationKey, PersistentDataType.STRING);
+        if (mutationType != null) {
+            String prefix = plugin.getConfig().getString(
+                    "features.fish-mutations.mutations." + mutationType + ".lore-prefix",
+                    "<gold>✦ MUTATED ✦ ");
+            lore.add(ItemUtils.noItalic(miniMessage.deserialize(prefix)));
+        }
+        List<Component> baseLore = freshMeta.lore();
+        if (baseLore != null) {
+            lore.addAll(baseLore);
+        }
+
+        double weight = plugin.getEconomyManager() != null
+                ? plugin.getEconomyManager().getWeight(itemInHand) : 0.0;
+        if (weight > 0) {
+            String formattedWeight = String.format(Locale.US, "%.2f", weight);
+            lore.add(ItemUtils.noItalic(plugin.getMessageManager().getMessage(
+                    "fish_lore_weight", false, Map.of("%weight%", formattedWeight))));
+        }
+        meta.lore(lore);
+
+        int cmd = ItemUtils.getCMD(fresh);
+        if (cmd > 0) {
+            meta.setCustomModelData(cmd);
         }
 
         itemInHand.setItemMeta(meta);
-        return FixResult.ROD;
+        return FixResult.FISH;
     }
 
     @SuppressWarnings("deprecation")
@@ -279,28 +426,7 @@ public class ItemFixer {
         if (meta == null)
             return rod;
 
-        // v1.8.5 — Localized display-name + lore via ContentLanguageManager.
-        String rodId = findRodId(rodSec);
-        String defaultRodName = plugin.getMessageManager().getPlainMessage("item_default_rod_name");
-        String inlineName = rodSec.getString("display-name", defaultRodName);
-        String localizedName = (rodId != null)
-                ? plugin.getContentLanguageManager().getRodName(rodId, inlineName)
-                : inlineName;
-        meta.displayName(miniMessage.deserialize(localizedName));
-
-        ItemUtils.applyCustomModelData(meta, rodSec);
-
-        List<String> inlineLore = rodSec.getStringList("lore");
-        List<String> loreLines = (rodId != null)
-                ? plugin.getContentLanguageManager().getRodLore(rodId, inlineLore)
-                : inlineLore;
-        if (!loreLines.isEmpty()) {
-            List<Component> loreComponents = new ArrayList<>(loreLines.size());
-            for (String line : loreLines) {
-                loreComponents.add(miniMessage.deserialize(line));
-            }
-            meta.lore(loreComponents);
-        }
+        applyRodMeta(meta, rodSec);
 
         double luck = rodSec.getDouble("luck-multiplier", 1.0);
         meta.getPersistentDataContainer().set(rodKey, PersistentDataType.DOUBLE, luck);

@@ -524,6 +524,7 @@ features:
     enabled: false
     daily-contract-count: 3
     reset-hour: 0
+    announce-on-reset: true
     contract-pool:
       - { fish: "any_common", amount: 10, reward-money: 200, reward-xp: 20 }
       - { fish: "any_uncommon", amount: 5, reward-money: 500, reward-xp: 50 }
@@ -551,6 +552,7 @@ features:
   # ── #11b: Achievement System ──────────────────────────
   achievements:
     enabled: false
+    show-title: true
     list:
       first-catch: { type: "TOTAL_CATCHS", target: 1, tier: "bronze", reward-commands: ["give %player% fishing_rod 1"] }
       apprentice-fisher: { type: "TOTAL_CATCHS", target: 50, tier: "bronze", reward-commands: ["eco give %player% 500"] }
@@ -625,3 +627,12 @@ features:
   # ── #16: PlaceholderAPI ──────────────────────────────
   placeholder-api:
     enabled: true
+# ── Custom rod visual effects ─────────────────────────────────────────
+# While a player holds a custom rod in the main hand, tier-colored dust
+# particles form a subtle aura around them (color comes from the rod's
+# display-name color). Enhanced rods get a stronger trail + enchant sparks.
+rod-effects:
+  enabled: true
+  interval-ticks: 8          # how often particles spawn (2+ ticks)
+  particles: 3               # particles per cycle for normal rods
+  enhanced-multiplier: 2     # multiplier for enhanced_* rods

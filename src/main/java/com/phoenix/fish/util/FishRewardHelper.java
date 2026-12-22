@@ -60,28 +60,6 @@ public final class FishRewardHelper {
 
         String formattedWeight = String.format(Locale.US, "%.2f", weight);
 
-        // v1.6.0 — İstatistik güncelleme
-        if (plugin.getConfig().getBoolean("features.fishing-stats.enabled", true)) {
-            try {
-                com.phoenix.fish.data.FishingData data = plugin.getCacheManager().getData(player.getUniqueId());
-                if (data != null) {
-                    data.setTotalCatches(data.getTotalCatches() + amountToGive);
-                    data.setCurrentStreak(data.getCurrentStreak() + 1);
-                    if (data.getCurrentStreak() > data.getBestStreak()) {
-                        data.setBestStreak(data.getCurrentStreak());
-                    }
-                    if (weight > data.getBiggestWeight()) {
-                        data.setBiggestWeight(weight);
-                        data.setBiggestFishName(fish.id());
-                    }
-                    if (fish.rarity() > data.getRarestCatchRarity()) {
-                        data.setRarestCatchRarity(fish.rarity());
-                        data.setRarestCatchName(fish.id());
-                    }
-                }
-            } catch (Throwable ignored) { }
-        }
-
         // v1.6.0 — Balık mutasyonu (Shiny/Albino/Golden)
         String mutationType = null;
         if (plugin.getConfig().getBoolean("features.fish-mutations.enabled", false)) {
@@ -117,6 +95,29 @@ public final class FishRewardHelper {
                     } catch (Throwable ignored) { }
                 }
             }
+        }
+
+        // Stats use the final weight (after Big Catch + mutation multipliers).
+        // v1.6.0 — İstatistik güncelleme
+        if (plugin.getConfig().getBoolean("features.fishing-stats.enabled", true)) {
+            try {
+                com.phoenix.fish.data.FishingData data = plugin.getCacheManager().getData(player.getUniqueId());
+                if (data != null) {
+                    data.setTotalCatches(data.getTotalCatches() + amountToGive);
+                    data.setCurrentStreak(data.getCurrentStreak() + 1);
+                    if (data.getCurrentStreak() > data.getBestStreak()) {
+                        data.setBestStreak(data.getCurrentStreak());
+                    }
+                    if (weight > data.getBiggestWeight()) {
+                        data.setBiggestWeight(weight);
+                        data.setBiggestFishName(fish.id());
+                    }
+                    if (fish.rarity() > data.getRarestCatchRarity()) {
+                        data.setRarestCatchRarity(fish.rarity());
+                        data.setRarestCatchName(fish.id());
+                    }
+                }
+            } catch (Throwable ignored) { }
         }
 
         FishCaughtEvent caughtEvent = new FishCaughtEvent(player, fish, weight);

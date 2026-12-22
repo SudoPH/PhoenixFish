@@ -1,7 +1,6 @@
 package com.phoenix.fish.command;
 
 import com.phoenix.fish.PhoenixFish;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -45,8 +44,6 @@ import java.util.Map;
  */
 public class SettingsCommandHandler {
 
-    private static final MiniMessage MM = MiniMessage.miniMessage();
-
     private final PhoenixFish plugin;
 
     public SettingsCommandHandler(PhoenixFish plugin) {
@@ -74,7 +71,7 @@ public class SettingsCommandHandler {
         String sub = args[1].toLowerCase(Locale.ROOT);
         switch (sub) {
             case "language" -> handleLanguage(sender, args);
-            case "features", "feature" -> handleFeatures(sender, args);
+            case "features", "%feature%" -> handleFeatures(sender, args);
             case "list" -> handleList(sender);
             default -> sendUsage(sender);
         }
@@ -84,40 +81,44 @@ public class SettingsCommandHandler {
     //  /pf settings language <lang_code>
     // =====================================================================
 
+    private void send(CommandSender sender, String key) {
+        send(sender, key, null);
+    }
+
+    private void send(CommandSender sender, String key, Map<String, String> placeholders) {
+        sender.sendMessage(plugin.getMessageManager().getMessage(key, false, placeholders));
+    }
+
     private void handleLanguage(CommandSender sender, String[] args) {
         if (args.length < 3) {
-            sender.sendMessage(MM.deserialize("<red>Usage: <yellow>/pf settings language <lang_code>"));
-            sender.sendMessage(MM.deserialize("<gray>Available: <white>"
-                    + String.join(", ", plugin.getContentLanguageManager().listAvailableLanguages())));
+            send(sender, "settings_usage_language");
+            send(sender, "settings_available", Map.of("%languages%",
+                    String.join(", ", plugin.getContentLanguageManager().listAvailableLanguages())));
             return;
         }
 
         String requested = args[2].trim().toLowerCase(Locale.ROOT);
         List<String> available = plugin.getContentLanguageManager().listAvailableLanguages();
         if (!available.contains(requested)) {
-            sender.sendMessage(MM.deserialize("<red>Unknown language code: <yellow>" + requested));
-            sender.sendMessage(MM.deserialize("<gray>Available: <white>" + String.join(", ", available)));
+            send(sender, "settings_language_unknown", Map.of("%language%", requested));
+            send(sender, "settings_available", Map.of("%languages%", String.join(", ", available)));
             return;
         }
 
         String current = plugin.getContentLanguageManager().getLanguage();
         if (current.equals(requested)) {
-            sender.sendMessage(MM.deserialize("<yellow>Language is already set to <white>" + current
-                    + "<yellow>. No change needed."));
+            send(sender, "settings_language_already", Map.of("%language%", current));
             return;
         }
 
-        sender.sendMessage(MM.deserialize("<gray>Switching language: <yellow>" + current
-                + " <gray>→ <green>" + requested + "<gray>. Reloading..."));
+        send(sender, "settings_language_switching", Map.of("%from%", current, "%to%", requested));
 
         // Update the top-level `language:` option in config.yml and trigger a
         // full reloadAll() — this reloads MessageManager + ContentLanguageManager
         // + all downstream managers (FishManager, BaitManager, ItemFixer, etc.).
         plugin.setConfigValueAndReload("language", requested);
 
-        sender.sendMessage(MM.deserialize("<green>✔ Language switched to <white>"
-                + requested + "</white>. All messages, fish, baits, rods, contracts, "
-                + "achievements, and skills are now using the new language."));
+        send(sender, "settings_language_switched", Map.of("%language%", requested));
     }
 
     // =====================================================================
@@ -126,13 +127,13 @@ public class SettingsCommandHandler {
 
     private void handleFeatures(CommandSender sender, String[] args) {
         if (args.length < 4) {
-            sender.sendMessage(MM.deserialize("<red>Usage: <yellow>/pf settings features <feature_name> <true|false>"));
-            sender.sendMessage(MM.deserialize("<gray>Available features (use /pf settings list for full details):"));
+            send(sender, "settings_features_usage");
+            send(sender, "settings_features_available");
             List<String> features = listFeatureNames();
             for (String f : features) {
                 boolean enabled = plugin.getConfig().getBoolean("features." + f + ".enabled", false);
-                sender.sendMessage(MM.deserialize(" <dark_gray>• <white>" + f
-                        + " <dark_gray>= <yellow>" + enabled));
+                send(sender, "settings_feature_line",
+                        Map.of("%feature%", f, "%value%", String.valueOf(enabled)));
             }
             return;
         }
@@ -146,8 +147,7 @@ public class SettingsCommandHandler {
         } else if ("false".equals(boolStr) || "off".equals(boolStr) || "0".equals(boolStr) || "no".equals(boolStr)) {
             newValue = Boolean.FALSE;
         } else {
-            sender.sendMessage(MM.deserialize("<red>Invalid boolean value: <yellow>" + args[3]
-                    + "<red>. Use <yellow>true<red> or <yellow>false<red>."));
+            send(sender, "settings_invalid_boolean", Map.of("%value%", args[3]));
             return;
         }
 
@@ -156,29 +156,36 @@ public class SettingsCommandHandler {
         // or "skill-stamina.enabled" (full path under features.*).
         String configPath = resolveFeaturePath(featureName);
         if (configPath == null) {
-            sender.sendMessage(MM.deserialize("<red>Unknown feature: <yellow>" + featureName));
-            sender.sendMessage(MM.deserialize("<gray>Run <yellow>/pf settings list<gray> to see available features."));
+            send(sender, "settings_feature_unknown", Map.of("%feature%", featureName));
+            send(sender, "settings_feature_unknown_hint");
+            return;
+        }
+        // Never overwrite a non-boolean option (e.g. numeric limits or strings)
+        // with true/false just because its path resolved.
+        if (plugin.getConfig().contains(configPath) && !plugin.getConfig().isBoolean(configPath)) {
+            send(sender, "settings_feature_not_boolean", Map.of("%feature%", featureName));
             return;
         }
 
         boolean currentValue = plugin.getConfig().getBoolean(configPath, false);
         if (currentValue == newValue) {
-            sender.sendMessage(MM.deserialize("<yellow>Feature <white>" + featureName
-                    + " <yellow>is already <white>" + newValue + "<yellow>. No change needed."));
+            send(sender, "settings_feature_already",
+                    Map.of("%feature%", featureName, "%value%", String.valueOf(newValue)));
             return;
         }
 
-        sender.sendMessage(MM.deserialize("<gray>Toggling feature <yellow>" + featureName
-                + " <gray>: <yellow>" + currentValue + " <gray>→ <green>" + newValue
-                + "<gray>. Reloading manager..."));
+        send(sender, "settings_feature_toggling", Map.of(
+                "%feature%", featureName,
+                "%from%", String.valueOf(currentValue),
+                "%to%", String.valueOf(newValue)));
 
         // Update config.yml and trigger the full reloadAll() chain. Each manager's
         // reload() method handles the enable/disable transition: load state if newly
         // enabled, save + clear state if newly disabled.
         plugin.setConfigValueAndReload(configPath, newValue);
 
-        sender.sendMessage(MM.deserialize("<green>✔ Feature <white>" + featureName
-                + "</white> is now <white>" + newValue + "</white>. Manager reinitialized."));
+        send(sender, "settings_feature_toggled",
+                Map.of("%feature%", featureName, "%value%", String.valueOf(newValue)));
     }
 
     // =====================================================================
@@ -186,39 +193,34 @@ public class SettingsCommandHandler {
     // =====================================================================
 
     private void handleList(CommandSender sender) {
-        sender.sendMessage(MM.deserialize("<gold><bold>=== PhoenixFish Settings ===</bold></gold>"));
+        send(sender, "settings_list_header");
 
         // Language
         String lang = plugin.getContentLanguageManager().getLanguage();
-        sender.sendMessage(MM.deserialize("<gray>Language: <yellow>" + lang));
-        sender.sendMessage(MM.deserialize("<gray>Available: <white>"
-                + String.join(", ", plugin.getContentLanguageManager().listAvailableLanguages())));
+        send(sender, "settings_list_language", Map.of("%language%", lang));
+        send(sender, "settings_available", Map.of("%languages%",
+                String.join(", ", plugin.getContentLanguageManager().listAvailableLanguages())));
 
         // Features
-        sender.sendMessage(MM.deserialize("<gold><bold>Features:</bold></gold>"));
+        send(sender, "settings_list_features_header");
         List<Map.Entry<String, Boolean>> features = listFeaturesWithValues();
         for (Map.Entry<String, Boolean> entry : features) {
             String name = entry.getKey();
             boolean enabled = entry.getValue();
-            String color = enabled ? "<green>" : "<red>";
-            String status = enabled ? "ON" : "OFF";
-            sender.sendMessage(MM.deserialize(" <dark_gray>• <white>" + name
-                    + " <dark_gray>= " + color + status));
+            send(sender, enabled ? "settings_list_feature_on" : "settings_list_feature_off",
+                    Map.of("%feature%", name));
         }
 
         // v1.8.6 — Skill sub-toggles
-        sender.sendMessage(MM.deserialize("<gold><bold>Skill Sub-Toggles:</bold></gold>"));
+        send(sender, "settings_list_skills_header");
         boolean masterEnabled = plugin.getConfig().getBoolean("features.skills.enabled", true);
-        String masterColor = masterEnabled ? "<green>" : "<red>";
-        sender.sendMessage(MM.deserialize(" <dark_gray>• <white>skills (master) <dark_gray>= "
-                + masterColor + (masterEnabled ? "ON" : "OFF")));
+        send(sender, masterEnabled ? "settings_list_skill_master_on" : "settings_list_skill_master_off");
         if (masterEnabled) {
             for (String skillConfigId : com.phoenix.fish.manager.SkillManager.getAllSkillConfigIds()) {
                 boolean enabled = plugin.getConfig().getBoolean(
                         "features.skills.types." + skillConfigId, false);
-                String color = enabled ? "<green>" : "<red>";
-                sender.sendMessage(MM.deserialize("   <dark_gray>• <gray>skills.types.<white>"
-                        + skillConfigId + " <dark_gray>= " + color + (enabled ? "ON" : "OFF")));
+                send(sender, enabled ? "settings_list_skill_on" : "settings_list_skill_off",
+                        Map.of("%skill%", skillConfigId));
             }
         }
     }
@@ -228,18 +230,18 @@ public class SettingsCommandHandler {
     // =====================================================================
 
     private void sendUsage(CommandSender sender) {
-        sender.sendMessage(MM.deserialize("<gold><bold>PhoenixFish Settings</bold></gold>"));
-        sender.sendMessage(MM.deserialize("<gray>Usage:"));
-        sender.sendMessage(MM.deserialize("<yellow>  /pf settings language <lang_code>"));
-        sender.sendMessage(MM.deserialize("<gray>    Switch the active language. Reloads all assets instantly."));
-        sender.sendMessage(MM.deserialize("<yellow>  /pf settings features <feature_name> <true|false>"));
-        sender.sendMessage(MM.deserialize("<gray>    Toggle a feature flag under features.* in config.yml."));
-        sender.sendMessage(MM.deserialize("<yellow>  /pf settings features skills <true|false>"));
-        sender.sendMessage(MM.deserialize("<gray>    Master toggle for the entire skill system."));
-        sender.sendMessage(MM.deserialize("<yellow>  /pf settings features skills.types.<skill_id> <true|false>"));
-        sender.sendMessage(MM.deserialize("<gray>    Sub-toggle for a specific skill (fast, hunter, double, bait, big-catch, lucky-cast, stamina)."));
-        sender.sendMessage(MM.deserialize("<yellow>  /pf settings list"));
-        sender.sendMessage(MM.deserialize("<gray>    Show current language + all feature flags + skill sub-toggles."));
+        send(sender, "settings_help_title");
+        send(sender, "settings_help_usage_header");
+        send(sender, "settings_help_language_cmd");
+        send(sender, "settings_help_language_desc");
+        send(sender, "settings_help_features_cmd");
+        send(sender, "settings_help_features_desc");
+        send(sender, "settings_help_skills_cmd");
+        send(sender, "settings_help_skills_desc");
+        send(sender, "settings_help_skilltypes_cmd");
+        send(sender, "settings_help_skilltypes_desc");
+        send(sender, "settings_help_list_cmd");
+        send(sender, "settings_help_list_desc");
     }
 
     /**

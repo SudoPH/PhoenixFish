@@ -55,6 +55,8 @@ public class CacheManager implements Listener {
         autoSaveTask = new BukkitRunnable() {
             @Override
             public void run() {
+                if (plugin.getDatabase() == null)
+                    return;
                 Collection<FishingData> savable = getSavableData();
                 if (savable.isEmpty())
                     return;
@@ -128,11 +130,12 @@ public class CacheManager implements Listener {
         }).exceptionally(ex -> {
             plugin.getLogger().severe("Failed to load data for " + uuid
                     + ", session will NOT be saved: " + ex.getMessage());
-            playerCache.compute(uuid, (key, currentTemp) -> {
-                if (currentTemp != null)
-                    currentTemp.markLoaded();
-                return currentTemp;
-            });
+            // Drop the un-loaded placeholder instead of marking it loaded: keeping
+            // an empty temp as "loaded" would let a later autosave overwrite the
+            // player's real DB row with zeroed data.
+            // Only remove if it is still our placeholder (player may have relogged).
+            FishingData placeholder = tempData;
+            playerCache.compute(uuid, (key, current) -> current == placeholder ? null : current);
             return null;
         });
     }
@@ -157,7 +160,9 @@ public class CacheManager implements Listener {
         if (data != null && data.isLoaded()) {
             playerCache.remove(uuid);
             sessionGenerations.remove(uuid);
-            plugin.getDatabase().saveData(uuid, data);
+            if (plugin.getDatabase() != null) {
+                plugin.getDatabase().saveData(uuid, data);
+            }
             return;
         }
 
@@ -212,6 +217,7 @@ public class CacheManager implements Listener {
     }
 
     public void saveAll() {
+        if (plugin.getDatabase() == null) return;
         Collection<FishingData> savable = getSavableData();
         if (savable.isEmpty())
             return;

@@ -208,7 +208,8 @@ public class FishTabCompleter implements TabCompleter {
             subs.add("giverod");
             subs.add("reload");
             subs.add("debug");
-            // v1.8.5 — /pf settings
+        }
+        if (isAdmin || sender.hasPermission("phoenixfish.settings")) {
             subs.add("settings");
         }
         subs.add("respec");

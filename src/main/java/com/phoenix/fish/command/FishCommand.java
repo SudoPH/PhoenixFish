@@ -10,7 +10,10 @@ import com.phoenix.fish.manager.TournamentManager;
 import com.phoenix.fish.task.ContainerFixTask;
 import com.phoenix.fish.util.SoundUtils;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -31,16 +34,17 @@ public class FishCommand implements CommandExecutor {
     private static final int MAX_LEVEL_CAP = 1_000_000;
 
     private final PhoenixFish plugin;
-    private static final net.kyori.adventure.text.minimessage.MiniMessage MM =
-            net.kyori.adventure.text.minimessage.MiniMessage.miniMessage();
-
     /**
      * v1.5.1 — MiniMessage tag'lerini parse ederek renkli mesaj gönderir.
      * player.sendMessage(String) plain text gönderir — <gold> gibi tag'ler literal görünür.
      * Bu helper, tag'leri deserialize edip Component olarak gönderir → renkler doğru render olur.
      */
-    private void sendMini(Player p, String msg) {
-        p.sendMessage(MM.deserialize(msg));
+    private void sendKey(Player player, String key) {
+        sendKey(player, key, null);
+    }
+
+    private void sendKey(Player player, String key, Map<String, String> placeholders) {
+        player.sendMessage(plugin.getMessageManager().getMessage(key, false, placeholders));
     }
 
     public FishCommand(PhoenixFish plugin) {
@@ -110,7 +114,7 @@ public class FishCommand implements CommandExecutor {
                         && plugin.getAchievementManager().isEnabled()) {
                     plugin.getAchievementManager().openGUI(player);
                 } else {
-                    sendMini(player, "<red>Achievement system is disabled.");
+                    sendKey(player, "cmd_achievements_disabled");
                 }
             }
             // v1.6.0 — Contracts GUI
@@ -119,7 +123,7 @@ public class FishCommand implements CommandExecutor {
                         && plugin.getContractManager().isEnabled()) {
                     plugin.getContractManager().openGUI(player);
                 } else {
-                    sendMini(player, "<red>Contract system is disabled.");
+                    sendKey(player, "cmd_contracts_disabled");
                 }
             }
             // v1.6.0 — Season info
@@ -127,24 +131,30 @@ public class FishCommand implements CommandExecutor {
                 if (plugin.getSeasonManager() != null
                         && plugin.getSeasonManager().isEnabled()) {
                     var sm = plugin.getSeasonManager();
-                    sendMini(player, "<gold>=== Fishing Season " + sm.getSeasonNumber() + " ===");
+                    sendKey(player, "cmd_season_header",
+                            Map.of("%season%", String.valueOf(sm.getSeasonNumber())));
                     long remaining = sm.getTimeRemaining();
-                    long days = remaining / (24 * 60 * 60 * 1000);
-                    long hours = (remaining % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000);
-                    sendMini(player, "<gray>Time remaining: <yellow>" + days + "d " + hours + "h");
-                    sendMini(player, "<gray>Your score: <aqua>" + sm.getScore(player.getUniqueId()));
+                    long days = remaining / (24L * 60L * 60L * 1000L);
+                    long hours = (remaining % (24L * 60L * 60L * 1000L)) / (60L * 60L * 1000L);
+                    sendKey(player, "cmd_season_time_remaining", Map.of(
+                            "%days%", String.valueOf(days),
+                            "%hours%", String.valueOf(hours)));
+                    sendKey(player, "cmd_season_your_score",
+                            Map.of("%score%", String.valueOf(sm.getScore(player.getUniqueId()))));
                     var lb = sm.getLeaderboard();
                     int rank = 1;
                     for (var entry : lb.entrySet()) {
                         if (rank > 5) break;
                         String name = Bukkit.getOfflinePlayer(entry.getKey()).getName();
                         if (name == null) name = "???";
-                        sendMini(player, "<yellow>" + rank + ". <white>" + name
-                                + " <dark_gray>— <aqua>" + entry.getValue() + " pts");
+                        sendKey(player, "cmd_season_leaderboard_line", Map.of(
+                                "%rank%", String.valueOf(rank),
+                                "%player%", name,
+                                "%points%", String.valueOf(entry.getValue())));
                         rank++;
                     }
                 } else {
-                    sendMini(player, "<red>Season system is disabled.");
+                    sendKey(player, "cmd_season_disabled");
                 }
             }
             default -> sendHelp(player);
@@ -152,202 +162,171 @@ public class FishCommand implements CommandExecutor {
         return true;
     }
 
-    /**
-     * v1.5.0 (F-7) — Admin debug komutu.
-     * Kullanım:
-     *   /pf debug player <name>  — oyuncunun XP, level, skill puanı, balance, discovery sayısını göster
-     *   /pf debug rod            — eldeki oltanın resolved config'ini göster (material, cmd, luck, PDC)
-     *   /pf debug self           — kendi FishingData özetini göster
-     */
+    /** Admin debug tools: /pf debug player <name> | rod | self */
     private void handleDebug(Player sender, String[] args) {
         if (!sender.hasPermission("phoenixfish.admin")) {
             sender.sendMessage(plugin.getMessageManager().getMessage("no_permission", true));
             return;
         }
-
         if (args.length < 2) {
-            sendMini(sender, "<yellow>Usage: <white>/pf debug player <name> | /pf debug rod | /pf debug self");
+            sendKey(sender, "cmd_debug_usage");
             return;
         }
-
         String sub = args[1].toLowerCase();
-
         if ("self".equals(sub)) {
-            // Kendi FishingData özetini göster
-            // v1.6.1 (bug #4 fix): CacheManager can be null when both xp-system.enabled
-            // and settings.discovery-enabled are false.
             var cache = plugin.getCacheManager();
             if (cache == null) {
-                sendMini(sender, "<red>XP/discovery system is disabled — no fishing data available.");
+                sendKey(sender, "cmd_debug_no_cache");
                 return;
             }
-            com.phoenix.fish.data.FishingData data = cache.getData(sender.getUniqueId());
+            FishingData data = cache.getData(sender.getUniqueId());
             if (data == null) {
-                sendMini(sender, "<red>Your FishingData is not loaded yet.");
+                sendKey(sender, "cmd_debug_data_not_loaded_self");
                 return;
             }
             sendDebugSummary(sender, sender.getName(), data);
             return;
         }
-
         if ("player".equals(sub)) {
             if (args.length < 3) {
-                sendMini(sender, "<yellow>Usage: <white>/pf debug player <name>");
+                sendKey(sender, "cmd_debug_usage_player");
                 return;
             }
-            Player target = org.bukkit.Bukkit.getPlayerExact(args[2]);
+            Player target = Bukkit.getPlayerExact(args[2]);
             if (target == null) {
-                sendMini(sender, "<red>Player not found: <yellow>" + args[2]);
+                sendKey(sender, "cmd_debug_player_not_found", Map.of("%player%", args[2]));
                 return;
             }
-            // v1.6.1 (bug #4 fix): CacheManager null guard.
             var cache = plugin.getCacheManager();
             if (cache == null) {
-                sendMini(sender, "<red>XP/discovery system is disabled — no fishing data available.");
+                sendKey(sender, "cmd_debug_no_cache");
                 return;
             }
-            com.phoenix.fish.data.FishingData data = cache.getData(target.getUniqueId());
+            FishingData data = cache.getData(target.getUniqueId());
             if (data == null) {
-                sendMini(sender, "<red>FishingData not loaded for <yellow>" + target.getName());
+                sendKey(sender, "cmd_debug_data_not_loaded", Map.of("%player%", target.getName()));
                 return;
             }
             sendDebugSummary(sender, target.getName(), data);
             return;
         }
-
         if ("rod".equals(sub)) {
-            // Elindeki oltanın resolved config'ini göster
-            org.bukkit.inventory.ItemStack rod = sender.getInventory().getItemInMainHand();
+            ItemStack rod = sender.getInventory().getItemInMainHand();
             if (rod == null || rod.getType().isAir()) {
-                sendMini(sender, "<red>Your main hand is empty.");
+                sendKey(sender, "cmd_debug_hand_empty");
                 return;
             }
-            sendMini(sender, "<gold>=== Rod Debug ===");
-            sendMini(sender, "<gray>Material: <white>" + rod.getType());
-            int cmd = com.phoenix.fish.manager.ItemUtils.getCMD(rod);
-            sendMini(sender, "<gray>CustomModelData: <white>" + cmd);
+            sendKey(sender, "cmd_debug_rod_header");
+            sendKey(sender, "cmd_debug_material", Map.of("%material%", String.valueOf(rod.getType())));
+            int cmd = ItemUtils.getCMD(rod);
+            sendKey(sender, "cmd_debug_cmd", Map.of("%cmd%", String.valueOf(cmd)));
             if (rod.hasItemMeta() && rod.getItemMeta().hasDisplayName()) {
-                sendMini(sender, "<gray>Display name: <white>"
-                        + net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
-                                .serialize(rod.getItemMeta().displayName()));
+                String displayName = PlainTextComponentSerializer.plainText()
+                        .serialize(rod.getItemMeta().displayName());
+                sendKey(sender, "cmd_debug_display_name", Map.of("%name%", displayName));
             }
-            // Luck PDC oku
-            org.bukkit.NamespacedKey luckKey = new org.bukkit.NamespacedKey(plugin, "luck_multiplier");
             if (rod.hasItemMeta()) {
+                NamespacedKey luckKey = new NamespacedKey(plugin, "luck_multiplier");
                 Double luck = rod.getItemMeta().getPersistentDataContainer()
-                        .get(luckKey, org.bukkit.persistence.PersistentDataType.DOUBLE);
-                sendMini(sender, "<gray>Luck PDC: <white>"
-                        + (luck != null ? String.format("%.2f", luck) : "<red>(none)"));
-            }
-            // ItemFixer'dan rod config resolve et
-            if (plugin.getFishingListener() != null && plugin.getFishingListener().getItemFixer() != null) {
-                org.bukkit.configuration.ConfigurationSection rodSec =
-                        plugin.getFishingListener().getItemFixer().findRodConfig(rod.getType(), cmd);
-                if (rodSec != null) {
-                    sendMini(sender, "<gray>Matched rod in rods.yml: <green>YES");
-                    sendMini(sender, "<gray>  luck-multiplier: <white>" + rodSec.getDouble("luck-multiplier", 1.0));
-                    sendMini(sender, "<gray>  fishing-level-requirement: <white>"
-                            + rodSec.getInt("fishing-level-requirement", 1));
-                    sendMini(sender, "<gray>  has minigame block: <white>"
-                            + (rodSec.contains("minigame") ? "<green>YES" : "<red>NO"));
+                        .get(luckKey, PersistentDataType.DOUBLE);
+                if (luck != null) {
+                    sendKey(sender, "cmd_debug_luck_pdc", Map.of("%luck%", String.format("%.2f", luck)));
                 } else {
-                    sendMini(sender, "<gray>Matched rod in rods.yml: <red>NO (not a custom rod)");
+                    sendKey(sender, "cmd_debug_luck_none");
+                }
+            }
+            if (plugin.getFishingListener() != null && plugin.getFishingListener().getItemFixer() != null) {
+                ConfigurationSection rodSec = plugin.getFishingListener().getItemFixer()
+                        .findRodConfig(rod.getType(), cmd);
+                if (rodSec != null) {
+                    sendKey(sender, "cmd_debug_rod_matched");
+                    sendKey(sender, "cmd_debug_rod_luck", Map.of("%luck%",
+                            String.valueOf(rodSec.getDouble("luck-multiplier", 1.0))));
+                    sendKey(sender, "cmd_debug_rod_level", Map.of("%level%",
+                            String.valueOf(rodSec.getInt("fishing-level-requirement", 1))));
+                    sendKey(sender, rodSec.contains("minigame")
+                            ? "cmd_debug_rod_minigame_yes" : "cmd_debug_rod_minigame_no");
+                } else {
+                    sendKey(sender, "cmd_debug_rod_not_matched");
                 }
             }
             return;
         }
-
-        sendMini(sender, "<yellow>Usage: <white>/pf debug player <name> | /pf debug rod | /pf debug self");
+        sendKey(sender, "cmd_debug_usage");
     }
 
-    private void sendDebugSummary(Player sender, String targetName, com.phoenix.fish.data.FishingData data) {
-        sendMini(sender, "<gold>=== Debug: <white>" + targetName + "</white> ===");
-        sendMini(sender, "<gray>Fishing level: <white>" + data.getCurrentLevel()
-                + " <dark_gray>(XP: <white>" + data.getCurrentXp() + "<dark_gray>)");
-        sendMini(sender, "<gray>Crafting level: <white>" + data.getCraftingLevel()
-                + " <dark_gray>(XP: <white>" + data.getCraftingXp() + "<dark_gray>)");
-        sendMini(sender, "<gray>Balance: <green>$" + String.format("%.2f", data.getBalance()));
-        sendMini(sender, "<gray>Skill points: <yellow>" + data.getSkillPoints());
-        sendMini(sender, "<gray>Fast Catcher: <white>" + data.getFastCatcher() + "/"
-                + data.getMaxSkillLevel());
-        sendMini(sender, "<gray>Master Hunter: <white>" + data.getMasterHunter() + "/"
-                + data.getMaxSkillLevel());
-        sendMini(sender, "<gray>Double Catch: <white>" + data.getDoubleCatch() + "/"
-                + data.getMaxSkillLevel());
-        sendMini(sender, "<gray>Lucky Bait: <white>" + data.getLuckyBait() + "/"
-                + data.getMaxSkillLevel());
-        sendMini(sender, "<gray>Discovered fish: <white>" + data.getDiscoveredFish().size());
+    private void sendDebugSummary(Player sender, String targetName, FishingData data) {
+        sendKey(sender, "cmd_debug_summary_header", Map.of("%player%", targetName));
+        int maxSkill = data.getMaxSkillLevel();
+        sendKey(sender, "cmd_debug_level", Map.of(
+                "%level%", String.valueOf(data.getCurrentLevel()),
+                "%xp%", String.valueOf(data.getCurrentXp())));
+        sendKey(sender, "cmd_debug_crafting_level", Map.of(
+                "%level%", String.valueOf(data.getCraftingLevel()),
+                "%xp%", String.valueOf(data.getCraftingXp())));
+        sendKey(sender, "cmd_debug_balance", Map.of("%balance%", String.format("%.2f", data.getBalance())));
+        sendKey(sender, "cmd_debug_skill_points", Map.of("%points%", String.valueOf(data.getSkillPoints())));
+        sendKey(sender, "cmd_debug_skill_fast", Map.of(
+                "%level%", String.valueOf(data.getFastCatcher()), "%max%", String.valueOf(maxSkill)));
+        sendKey(sender, "cmd_debug_skill_hunter", Map.of(
+                "%level%", String.valueOf(data.getMasterHunter()), "%max%", String.valueOf(maxSkill)));
+        sendKey(sender, "cmd_debug_skill_double", Map.of(
+                "%level%", String.valueOf(data.getDoubleCatch()), "%max%", String.valueOf(maxSkill)));
+        sendKey(sender, "cmd_debug_skill_bait", Map.of(
+                "%level%", String.valueOf(data.getLuckyBait()), "%max%", String.valueOf(maxSkill)));
+        sendKey(sender, "cmd_debug_discovered",
+                Map.of("%count%", String.valueOf(data.getDiscoveredFish().size())));
     }
 
-    /**
-     * v1.5.0 (F-4) — Skill re-spec komutu.
-     * Kullanım:
-     *   /pf respec             — kendi skill'lerini sıfırla, puanları geri al (ücretsiz, default)
-     *   /pf respec <player>    — başkasının skill'lerini sıfırla (admin yetkisi gerek)
-     *
-     * Opsiyonel: config'de xp-system.respec-cost belirlenebilir (PhoenixFish bakiyesinden düşülür).
-     */
+    /** Skill re-spec: /pf respec | /pf respec <player> (admin) */
     private void handleRespec(Player sender, String[] args) {
         Player target = sender;
         if (args.length >= 2) {
-            // Admin tarafından başkası için respec
             if (!sender.hasPermission("phoenixfish.admin")) {
                 sender.sendMessage(plugin.getMessageManager().getMessage("no_permission", true));
                 return;
             }
-            target = org.bukkit.Bukkit.getPlayerExact(args[1]);
+            target = Bukkit.getPlayerExact(args[1]);
             if (target == null) {
-                sendMini(sender, "<red>Player not found: <yellow>" + args[1]);
+                sendKey(sender, "cmd_debug_player_not_found", Map.of("%player%", args[1]));
                 return;
             }
         }
-
-        com.phoenix.fish.data.FishingData data;
-        // v1.6.1 (bug #4 fix): CacheManager null guard — without this, /pf respec
-        // would NPE when both xp-system.enabled and settings.discovery-enabled are false.
         var cache = plugin.getCacheManager();
         if (cache == null) {
-            sendMini(sender, "<red>XP/discovery system is disabled — re-spec is not available.");
+            sendKey(sender, "cmd_respec_unavailable");
             return;
         }
-        data = cache.getData(target.getUniqueId());
+        FishingData data = cache.getData(target.getUniqueId());
         if (data == null) {
-            sendMini(sender, "<red>FishingData not loaded for <yellow>" + target.getName());
+            sendKey(sender, "cmd_debug_data_not_loaded", Map.of("%player%", target.getName()));
             return;
         }
-
-        // Opsiyonel ücret (PhoenixFish bakiyesinden)
         double respecCost = plugin.getConfig().getDouble("xp-system.respec-cost", 0.0);
         if (respecCost > 0 && !sender.hasPermission("phoenixfish.admin")) {
-            // Sadece non-admin için ücret kontrol et
             double balance = data.getBalance();
             if (balance < respecCost) {
-                sendMini(sender, "<red>Re-spec costs <yellow>$" + String.format("%.2f", respecCost)
-                        + "<red> but you only have <yellow>$" + String.format("%.2f", balance));
+                sendKey(sender, "cmd_respec_cost_too_high", Map.of(
+                        "%cost%", String.format("%.2f", respecCost),
+                        "%balance%", String.format("%.2f", balance)));
                 return;
             }
             data.withdrawBalance(respecCost);
         }
-
         int refunded = data.respecAllSkills();
-        sendMini(sender, "<green>✔ Re-spec complete for <white>" + target.getName()
-                + "<green>. <white>" + refunded + "<green> skill points refunded.");
+        sendKey(sender, "cmd_respec_complete", Map.of(
+                "%player%", target.getName(), "%points%", String.valueOf(refunded)));
         if (respecCost > 0) {
-            sendMini(sender, "<gray>Cost: <red>-$" + String.format("%.2f", respecCost));
+            sendKey(sender, "cmd_respec_cost", Map.of("%cost%", String.format("%.2f", respecCost)));
         }
     }
 
-    /**
-     * v1.5.0 (F-3) — Basit katalog arama.
-     * Kullanım: /pf catalog search <query>
-     * Eşleşen balıkları chat'te listeler — case-insensitive, partial match.
-     */
+    /** Catalog chat search: /pf catalog search <query> */
     private void handleCatalogSearch(Player player, String[] args) {
         if (args.length < 3) {
-            sendMini(player, "<yellow>Usage: <white>/pf catalog search <query>");
+            sendKey(player, "cmd_catalog_search_usage");
             return;
         }
-        // args[2...] birleşerek query
         StringBuilder query = new StringBuilder();
         for (int i = 2; i < args.length; i++) {
             if (i > 2) query.append(" ");
@@ -355,33 +334,30 @@ public class FishCommand implements CommandExecutor {
         }
         String q = query.toString().toLowerCase().trim();
         if (q.length() < 2) {
-            sendMini(player, "<red>Query too short (min 2 chars).");
+            sendKey(player, "cmd_catalog_search_too_short");
             return;
         }
-
-        // Tüm balıkları tara, eşleşenleri topla
-        java.util.List<com.phoenix.fish.model.CustomFish> matches = new java.util.ArrayList<>();
+        List<com.phoenix.fish.model.CustomFish> matches = new ArrayList<>();
         for (com.phoenix.fish.model.CustomFish fish : plugin.getFishManager().getAllFish()) {
             String fishId = fish.id().toLowerCase();
-            String fishName = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
-                    .plainText().serialize(fish.name()).toLowerCase();
+            String fishName = PlainTextComponentSerializer.plainText()
+                    .serialize(fish.name()).toLowerCase();
             if (fishId.contains(q) || fishName.contains(q)) {
                 matches.add(fish);
             }
         }
-
         if (matches.isEmpty()) {
-            sendMini(player, "<gray>No fish found for '<white>" + q + "<gray>'.");
+            sendKey(player, "cmd_catalog_search_none", Map.of("%query%", q));
             return;
         }
-
-        // Listeyi chat'te göster
-        sendMini(player, "<gold>=== Fish search: '<white>" + q + "<gold>' (" + matches.size() + " results) ===");
+        sendKey(player, "cmd_catalog_search_header", Map.of(
+                "%query%", q, "%count%", String.valueOf(matches.size())));
         for (com.phoenix.fish.model.CustomFish fish : matches) {
-            String name = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
-                    .plainText().serialize(fish.name());
-            sendMini(player, "<aqua>" + fish.id() + " <dark_gray>» <white>" + name
-                    + " <dark_gray>(rarity " + fish.rarity() + ")");
+            String name = PlainTextComponentSerializer.plainText().serialize(fish.name());
+            sendKey(player, "cmd_catalog_search_line", Map.of(
+                    "%id%", fish.id(),
+                    "%name%", name,
+                    "%rarity%", String.valueOf(fish.rarity())));
         }
     }
 
@@ -400,7 +376,8 @@ public class FishCommand implements CommandExecutor {
     }
 
     private void handleTournament(Player player, String[] args) {
-        if (!player.hasPermission("phoenixfish.tournament.admin")) {
+        if (!player.hasPermission("phoenixfish.tournament.admin")
+                && !player.hasPermission("phoenixfish.admin")) {
             player.sendMessage(plugin.getMessageManager().getMessage("no_permission", true));
             return;
         }
@@ -501,7 +478,8 @@ public class FishCommand implements CommandExecutor {
 
         Map<String, String> fixPh = Map.of(
                 "%rods%", String.valueOf(result[0]),
-                "%baits%", String.valueOf(result[1]));
+                "%baits%", String.valueOf(result[1]),
+                "%fish%", String.valueOf(result[2]));
         player.sendMessage(plugin.getMessageManager().getMessage("fix_inventory", true, fixPh));
 
         SoundUtils.playFromConfig(plugin, player, "sounds.fix",
@@ -522,7 +500,7 @@ public class FishCommand implements CommandExecutor {
         player.sendMessage(plugin.getMessageManager().getMessage("fixall_offline_note", true));
 
         new BukkitRunnable() {
-            int totalRods = 0, totalBaits = 0, playerCount = 0;
+            int totalRods = 0, totalBaits = 0, totalFish = 0, playerCount = 0;
             final List<Player> players = new ArrayList<>(plugin.getServer().getOnlinePlayers());
             int index = 0;
 
@@ -541,6 +519,7 @@ public class FishCommand implements CommandExecutor {
                         int[] enderResult = fixer.fixInventory(online.getEnderChest());
                         totalRods += mainResult[0] + enderResult[0];
                         totalBaits += mainResult[1] + enderResult[1];
+                        totalFish += mainResult[2] + enderResult[2];
                         playerCount++;
                     } catch (Exception ex) {
                         plugin.getLogger().warning("fixall: failed to fix inventory of "
@@ -556,7 +535,8 @@ public class FishCommand implements CommandExecutor {
                         Map<String, String> onlinePh = Map.of(
                                 "%players%", String.valueOf(playerCount),
                                 "%rods%", String.valueOf(totalRods),
-                                "%baits%", String.valueOf(totalBaits));
+                                "%baits%", String.valueOf(totalBaits),
+                                "%fish%", String.valueOf(totalFish));
                         player.sendMessage(plugin.getMessageManager()
                                 .getMessage("fixall_done_online", true, onlinePh));
 
@@ -859,14 +839,14 @@ public class FishCommand implements CommandExecutor {
         }
 
         player.sendMessage(plugin.getMessageManager().getMessage("reload_started", true));
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            try {
-                plugin.reloadAll();
-                player.sendMessage(plugin.getMessageManager().getMessage("plugin_reloaded", true));
-            } catch (Exception ex) {
-                plugin.getLogger().severe("Reload failed: " + ex.getMessage());
-                player.sendMessage(plugin.getMessageManager().getMessage("reload_failed", true));
-            }
-        });
+        // Config/managers must be reloaded on the main server thread: managers
+        // mutate live maps, create ItemStacks and schedule Bukkit tasks.
+        try {
+            plugin.reloadAll();
+            player.sendMessage(plugin.getMessageManager().getMessage("plugin_reloaded", true));
+        } catch (Exception ex) {
+            plugin.getLogger().severe("Reload failed: " + ex.getMessage());
+            player.sendMessage(plugin.getMessageManager().getMessage("reload_failed", true));
+        }
     }
 }

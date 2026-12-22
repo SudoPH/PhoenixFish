@@ -1,5 +1,7 @@
 package com.phoenix.fish.manager;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -14,6 +16,18 @@ public final class ItemUtils {
 
     private ItemUtils() {
         throw new UnsupportedOperationException("Utility class cannot be instantiated");
+    }
+
+    /**
+     * Minecraft renders custom item names and lore in italics by default.
+     * Turning italic off unless a MiniMessage tag explicitly enables it keeps
+     * names/lore upright and makes <italic> tags in the language files meaningful.
+     */
+    public static Component noItalic(Component component) {
+        if (component == null) {
+            return null;
+        }
+        return component.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 
     @SuppressWarnings("deprecation")

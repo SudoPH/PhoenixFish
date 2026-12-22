@@ -24,7 +24,7 @@ libraries:
 commands:
   phoenixfish:
     description: Main command for PhoenixFish (toggle fishing mode, catalog, skills, sell, tournaments and admin tools).
-    usage: /phoenixfish <toggle | status | catalog | skills | sell | fix | tournament | giverod | givebait | addlevel | settings>
+    usage: /phoenixfish <catalog | skills | sell | toggle | fix | respec | achievements | contracts | season | tournament | giverod | givebait | addlevel | addcraft | reload | debug | fixall | settings>
     aliases: [pfish, pf]
 
 permissions:
@@ -48,6 +48,7 @@ permissions:
     children:
       # v1.8.5 — phoenixfish.admin implies phoenixfish.settings
       - phoenixfish.settings
+      - phoenixfish.tournament.admin
   # v1.8.5 — /pf settings (language + feature toggles). Granted to op by default,
   # and inherited by anyone with phoenixfish.admin via the children: list above.
   phoenixfish.settings:

@@ -308,8 +308,17 @@ public class FishingListener implements Listener {
                 ? plugin.getBaitManager().getBaitFromRod(rodItem) : null;
 
         if (rodBoundBait != null && rodBoundBait.id().equals(bait.id())) {
-            // Bait came from the rod binding — no item stack to consume.
-            // The rod-bound bait persists across casts.
+            // Rod-bound bait: consume one matching bait item from the off-hand or
+            // inventory per catch. If none are left, clear the binding so the rod
+            // cannot provide infinite free bait.
+            boolean consumed = consumeBaitFromInventory(player, bait.id());
+            if (!consumed) {
+                plugin.getBaitManager().clearBaitFromRod(rodItem);
+                player.sendActionBar(plugin.getMessageManager().getMessage("bait_bound_depleted", false));
+            }
+            Bukkit.getScheduler().runTask(plugin, player::updateInventory);
+            SoundUtils.playFromConfig(plugin, player, "sounds.bait_consume",
+                    Sound.ENTITY_ITEM_PICKUP, 0.5f, 1.5f);
             return;
         }
 
@@ -337,13 +346,53 @@ public class FishingListener implements Listener {
                 Sound.ENTITY_ITEM_PICKUP, 0.5f, 1.5f);
     }
 
+    /** Consumes one bait item <b>matching baitId</b> from the off-hand, then inventory. */
+    private boolean consumeBaitFromInventory(Player player, String baitId) {
+        BaitManager bm = plugin.getBaitManager();
+        if (bm == null) return false;
+        ItemStack off = player.getInventory().getItemInOffHand();
+        if (off != null && !off.getType().isAir()) {
+            BaitManager.Bait offBait = bm.getBaitFromItem(off);
+            if (offBait != null && offBait.id().equals(baitId)) {
+                if (off.getAmount() > 1) {
+                    off.setAmount(off.getAmount() - 1);
+                    player.getInventory().setItemInOffHand(off);
+                } else {
+                    player.getInventory().setItemInOffHand(null);
+                }
+                return true;
+            }
+        }
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int i = 0; i < contents.length; i++) {
+            ItemStack stack = contents[i];
+            if (stack == null || stack.getType().isAir() || stack.getType() == Material.FISHING_ROD) {
+                continue;
+            }
+            BaitManager.Bait stackBait = bm.getBaitFromItem(stack);
+            if (stackBait != null && stackBait.id().equals(baitId)) {
+                if (stack.getAmount() > 1) {
+                    stack.setAmount(stack.getAmount() - 1);
+                    player.getInventory().setItem(i, stack);
+                } else {
+                    player.getInventory().setItem(i, null);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void startMinigame(Player player, CustomFish fish) {
         // v1.3.5 — Ekipman etkili minigame: rod'un ve bait'in config'lerini
         // MinigameTask constructor'ına geç. Eski çağrı şartları korunur.
         ItemStack rodItem = player.getInventory().getItemInMainHand();
         ConfigurationSection rodConfig = null;
-        if (rodItem != null && rodItem.getType().name().endsWith("_FISHING_ROD")) {
+        if (rodItem != null && !rodItem.getType().isAir()) {
             try {
+                // Fix: Material is FISHING_ROD (no "_FISHING_ROD" suffix), so the old
+                // endsWith("_FISHING_ROD") check always failed and rod minigame bonuses
+                // (bar-width, progress-rate, tension-resistance, fish-slow) never applied.
                 rodConfig = itemFixer.findRodByItem(rodItem);
             } catch (Throwable ignored) {
                 // ItemFixer erişilemezse minigame eski davranışla çalışır (no bonus).
@@ -413,8 +462,7 @@ public class FishingListener implements Listener {
                         // Toggle off — clear the bound bait
                         bm.clearBaitFromRod(item);
                         event.setCancelled(true);
-                        player.sendMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
-                                .deserialize("<gray>Bait unequipped from your rod."));
+                        player.sendMessage(plugin.getMessageManager().getMessage("bait_unequipped", false));
                         Bukkit.getScheduler().runTask(plugin, player::updateInventory);
                     } else {
                         // Try to equip from off-hand
@@ -424,9 +472,8 @@ public class FishingListener implements Listener {
                         if (offHandBait != null) {
                             if (bm.bindBaitToRod(item, offHandBait.id())) {
                                 event.setCancelled(true);
-                                player.sendMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage()
-                                        .deserialize("<green>✔ Bait equipped: <white>"
-                                                + offHandBait.id() + "</white> <gray>(sneak + right-click to remove)"));
+                                player.sendMessage(plugin.getMessageManager().getMessage("bait_equipped", false,
+                                        Map.of("%bait%", offHandBait.id())));
                                 Bukkit.getScheduler().runTask(plugin, player::updateInventory);
                             }
                         }

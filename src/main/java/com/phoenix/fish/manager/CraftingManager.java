@@ -187,6 +187,32 @@ public class CraftingManager {
             mat = Material.STONE;
         }
 
+        // Canonical custom items come straight from BaitManager / ItemFixer so
+        // recipe previews and ingredients share the same localized display name,
+        // dynamically generated stat lore and CMD instead of duplicated config text.
+        if (sec.contains("bait-id")) {
+            String baitId = sec.getString("bait-id");
+            if (baitId != null && plugin.getBaitManager() != null) {
+                BaitManager.Bait bait = plugin.getBaitManager().getBaits().get(baitId);
+                if (bait != null && bait.item() != null) {
+                    return bait.item().clone();
+                }
+            }
+        }
+        int customModelData = sec.getInt("custom-model-data", 0);
+        if (mat == Material.FISHING_ROD && customModelData > 0
+                && plugin.getFishingListener() != null
+                && plugin.getFishingListener().getItemFixer() != null) {
+            ConfigurationSection rodSec = plugin.getFishingListener().getItemFixer()
+                    .findRodConfig(mat, customModelData);
+            if (rodSec != null) {
+                ItemStack rod = plugin.getFishingListener().getItemFixer().createRodItem(rodSec);
+                if (rod != null) {
+                    return rod;
+                }
+            }
+        }
+
         ItemStack item = new ItemStack(mat);
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return item;

@@ -42,7 +42,6 @@ public class BaitManager {
         // constructor assigns `plugin`, causing "variable plugin might
         // not have been initialized" compile errors.
         this.rodBaitKey = new NamespacedKey(plugin, "rod_bait_id");
-        this.rodBaitChargesKey = new NamespacedKey(plugin, "rod_bait_charges");
     }
 
     public void loadBaits() {
@@ -102,7 +101,7 @@ public class BaitManager {
                 ItemStack item = new ItemStack(material);
                 ItemMeta meta = item.getItemMeta();
                 if (meta != null) {
-                    meta.displayName(name);
+                    meta.displayName(ItemUtils.noItalic(name));
                     meta.getPersistentDataContainer().set(baitKey, PersistentDataType.STRING, key);
                     ItemUtils.applyCustomModelData(meta, sec);
 
@@ -112,7 +111,7 @@ public class BaitManager {
                     if (!loreLines.isEmpty()) {
                         List<Component> loreComponents = new ArrayList<>(loreLines.size());
                         for (String line : loreLines) {
-                            loreComponents.add(miniMessage.deserialize(line));
+                            loreComponents.add(ItemUtils.noItalic(miniMessage.deserialize(line)));
                         }
                         meta.lore(loreComponents);
                     }
@@ -210,7 +209,6 @@ public class BaitManager {
     // =====================================================================
 
     private final NamespacedKey rodBaitKey;
-    private final NamespacedKey rodBaitChargesKey;
 
     /**
      * v1.9.1 — Bind a bait to a fishing rod.

@@ -392,12 +392,11 @@ public class ContractManager {
             rollDailyContracts(uuid);
             lastResetDate.put(uuid, today);
             dirty = true;
-            if (plugin.getConfig().getBoolean("features.contracts.announce-on-reset", true)
-                    || plugin.getConfig().getBoolean(
-                            "features.contracts.settings.announce-on-reset", true)) {
-                player.sendMessage(miniMessage.deserialize(
-                        "<gold><bold>★ New Daily Contracts!</bold></gold> "
-                                + "<gray>Open with <yellow>/pf contracts</yellow>."));
+            boolean announce = plugin.getConfig().getBoolean(
+                    "features.contracts.announce-on-reset",
+                    plugin.getConfig().getBoolean("features.contracts.settings.announce-on-reset", true));
+            if (announce) {
+                player.sendMessage(plugin.getMessageManager().getMessage("contracts_new_daily", true));
             }
         }
     }

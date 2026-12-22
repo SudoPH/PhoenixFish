@@ -58,6 +58,7 @@ public final class PhoenixFish extends JavaPlugin {
 
     private PhoenixFishAPI api;
     private PhoenixFishPlaceholder placeholderExpansion;
+    private com.phoenix.fish.task.RodAuraTask rodAuraTask;
 
     // v1.6.2 (Fix #4) — no longer final; re-read on /pf reload so toggling
     // xp-system.enabled / settings.discovery-enabled takes effect immediately.
@@ -115,6 +116,10 @@ public final class PhoenixFish extends JavaPlugin {
 
         registerCommands();
 
+        // Tier-colored aura particles around held custom rods (config: rod-effects.*)
+        this.rodAuraTask = new com.phoenix.fish.task.RodAuraTask(this);
+        this.rodAuraTask.runTaskTimer(this, 20L, 2L);
+
         this.api = new PhoenixFishAPI(this);
         Bukkit.getServicesManager().register(PhoenixFishAPI.class, this.api, this,
                 org.bukkit.plugin.ServicePriority.Normal);
@@ -143,6 +148,11 @@ public final class PhoenixFish extends JavaPlugin {
             } catch (Exception ignored) {
             }
             placeholderExpansion = null;
+        }
+
+        if (rodAuraTask != null) {
+            rodAuraTask.cancel();
+            rodAuraTask = null;
         }
 
         if (tournamentManager != null)
@@ -468,6 +478,7 @@ public final class PhoenixFish extends JavaPlugin {
         if (marketManager != null) marketManager.reload();
         if (contractManager != null) contractManager.reload();
         if (seasonManager != null) seasonManager.reload();
+        if (tournamentManager != null) tournamentManager.reload();
 
         // v1.6.2 (Fix #4) — SkillManager.reload() re-reads skill-max-level.
         if (skillManager != null) skillManager.reload();
@@ -480,7 +491,8 @@ public final class PhoenixFish extends JavaPlugin {
                         try {
                             int[] result = fishingListener.getItemFixer().fixInventory(onlinePlayer.getInventory());
                             if (result != null && result.length >= 2) {
-                                totalFixed.addAndGet(result[0] + result[1]);
+                                totalFixed.addAndGet(result[0] + result[1]
+                                        + (result.length >= 3 ? result[2] : 0));
                             }
                         } catch (Throwable ignored) { }
                     }

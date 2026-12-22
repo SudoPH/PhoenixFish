@@ -37,7 +37,7 @@ public class TournamentManager {
     private TournamentTask tournamentTask;
     private BukkitTask bukkitTask;
 
-    private final boolean enabled;
+    private volatile boolean enabled;
 
     private volatile UUID currentLeaderUUID = null;
     private volatile int currentLeaderScore = -1;
@@ -183,6 +183,22 @@ public class TournamentManager {
 
     public boolean isEnabled() {
         return enabled;
+    }
+
+    /** Re-reads tournament.enabled on /pf reload. */
+    public synchronized void reload() {
+        boolean newEnabled = plugin.getConfig().getBoolean("tournament.enabled", false);
+        if (newEnabled == this.enabled) return;
+        if (newEnabled) {
+            this.enabled = true;
+            plugin.getLogger().info("TournamentManager enabled via reload.");
+        } else {
+            if (active) {
+                stop(true);
+            }
+            this.enabled = false;
+            plugin.getLogger().info("TournamentManager disabled via reload.");
+        }
     }
 
     public synchronized void start(int durationMinutes) {

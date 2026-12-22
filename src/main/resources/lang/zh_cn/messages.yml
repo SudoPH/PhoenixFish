@@ -1,48 +1,42 @@
 # ============================================================
-# PhoenixFish — 中文语言文件 (zh_cn)
-# ============================================================
-# 用于测试动态语言支持 + 英文 fallback 机制。
-# 故意缺少几个 key（level_up, minigame_aborted, console_xxx_*），
-# 让它们自动从 jar 内置的 messages_en.yml 取值 — 验证 setDefaults 机制。
+#  PhoenixFish — 简体中文消息本地化 (zh_cn)
+#  v1.8.8 — 与 lang/en/messages.yml 完全同步（204+ 键）。
+#  缺失键仍会通过 FileConfiguration.setDefaults 回退到英文。
 # ============================================================
 
 prefix: "<dark_gray>[<gradient:#9D00FF:#00CED1>PhoenixFish</gradient>] "
 
-# 稀有度名称
 rarity_1: "普通"
 rarity_2: "罕见"
 rarity_3: "稀有"
 rarity_4: "史诗"
 rarity_5: "传说"
 
-# 钓鱼标题（高稀有度鱼触发）
 catch_title_epic: "<gold><bold>史诗钓获！</bold></gold>"
 catch_subtitle_epic: "<white>你运气真好！钓到了 %fish_name%！</white>"
 catch_title_legendary: "<#9D00FF><bold>传说钓获！</bold></#9D00FF>"
 catch_subtitle_legendary: "<white>奇迹发生！钓到了 %fish_name%！</white>"
 
-# 钓鱼监听器
 fish_bite: "<gold>鱼咬钩了！快收线！</gold>"
 fish_caught_single: "<aqua>你钓到了一条 %fish_name%！</aqua>"
 fish_caught_multiple: "<aqua>太棒了！你一次钓到了 %amount%x %fish_name%！</aqua>"
 fish_discovered: "<gradient:#9D00FF:#00CED1>发现新物种！</gradient> <white>%fish_name% 已加入图鉴！"
 
-# 小游戏（Minigame）
 minigame_win_single: "<green><bold>✓ 钓到了！🐟</bold></green>"
 minigame_win_multiple: "<green><bold>✓ 太厉害了！一次钓到 %amount% 条！🐟</bold></green>"
 minigame_lose: "<red><bold>✖ 鱼线断了！鱼跑了。</bold></red>"
-# ↓↓↓ minigame_aborted 故意不翻译 — 测试英文 fallback ↓↓↓
-# minigame_aborted: (will fall back to English)
+minigame_aborted: "<gray>小游戏已中止——钓鱼模式在捕获过程中被切换。</gray>"
 
-# Cache Manager（XP 系统）
-# ↓↓↓ level_up 故意不翻译 — 测试英文 fallback ↓↓↓
-# level_up: (will fall back to English)
-# crafting_level_up 故意不翻译 — 测试英文 fallback
-# console_autosave 故意不翻译 — 测试英文 fallback
+level_up: "<gold>你的钓鱼等级提升了！新等级：%level%</gold>"
 
-# 命令
+crafting_level_up: "<gold>你的制作等级提升了！新等级：%level%</gold>"
+
+console_autosave: "已为 %players% 名在线玩家自动保存钓鱼数据。"
+
 no_permission: "<red>你没有权限使用此命令！</red>"
+
 player_only: "<red>此命令只能由玩家执行！</red>"
+
 usage_giverod: "<yellow>用法：/phoenixfish giverod <鱼竿名称></yellow>"
 usage_givebait: "<yellow>用法：/phoenixfish givebait <鱼饵名称></yellow>"
 usage_fix: "<yellow>更新你的物品：/phoenixfish fix</yellow>"
@@ -58,11 +52,131 @@ usage_tournament: "<yellow>用法：/phoenixfish tournament <start [分钟] | st
 usage_addreward: "<yellow>用法：/phoenixfish tournament addreward <名次></yellow>"
 usage_addlevel: "<red>用法：/phoenixfish addlevel [数量]</red>"
 usage_addlevel_help: "<gray>/phoenixfish addlevel [数量] - 增加钓鱼等级</gray>"
+usage_addcraft_help: "<gray>/phoenixfish addcraft [数量] - 增加制作等级</gray>"
+usage_reload: "<yellow>无需重启重载所有配置文件：/phoenixfish reload</yellow>"
 
-# Console 消息（故意不翻译，方便管理员辨识日志）
-# console_xxx_* keys 故意不翻译 — 这些会从英文 fallback 取值
+fix_inventory: "<green>已扫描背包：更新了 %rods% 根鱼竿、%baits% 个鱼饵和 %fish% 条鱼。</green>"
 
-# Skills 系统
+fixall_start: "<yellow>容器扫描已开始（已加载 %chunks% 个区块）……这可能需要一些时间。</yellow>"
+fixall_done_online: "<green>已扫描 %players% 名在线玩家：更新了 %rods% 根鱼竿、%baits% 个鱼饵和 %fish% 条鱼。</green>"
+fixall_done_containers: "<green>容器扫描完成！扫描了 %containers% 个容器，更新了 %rods% 根鱼竿、%baits% 个鱼饵和 %fish% 条鱼。</green>"
+fixall_offline_note: "<gray>注意：离线玩家的物品将在其下次登录时自动修复。</gray>"
+fixall_container_error: "<red>容器扫描启动失败——请查看控制台了解详情。</red>"
+
+rod_not_found: "<red>未找到该鱼竿！</red>"
+rod_given: "<green>你获得了一根自定义鱼竿！</green>"
+
+bait_not_found: "<red>未找到该鱼饵！</red>"
+bait_given: "<green>你获得了一个自定义鱼饵：<yellow>%bait_id%</yellow></green>"
+
+invalid_material: "<red>rods.yml 中的材料无效：%material%</red>"
+
+rods_not_found: "<red>未找到 rods.yml！</red>"
+
+word_page: "页"
+
+catalog_main_menu_title: "<dark_gray>» <gradient:#9D00FF:#00CED1>图鉴</gradient>"
+catalog_title_fish: "鱼类"
+catalog_title_bait: "鱼饵"
+catalog_title_rod: "鱼竿"
+catalog_title_default: "图鉴"
+catalog_page_title: "<%color%>%category% <dark_gray>(第 %page%/%total_pages% 页)"
+catalog_button_fish: "<aqua>鱼类"
+catalog_button_rod: "<yellow>鱼竿"
+catalog_button_bait: "<gold>鱼饵"
+catalog_button_prev_page: "<yellow>« 上一页"
+catalog_button_next_page: "<yellow>下一页 »"
+catalog_button_back: "<red>返回主菜单"
+catalog_button_sell: "<gold>出售所有鱼</gold>"
+catalog_undiscovered_name: "<dark_gray>??? <gray>未知鱼类"
+catalog_undiscovered_lore_1: "<gray>你还没有钓到过这种鱼。"
+catalog_undiscovered_lore_2: "<dark_gray>继续钓鱼来发现它吧！"
+catalog_not_ready: "<red>图鉴仍在加载中，请稍后再试。</red>"
+catalog_category_empty: "<gray>此分类中暂时没有物品。</gray>"
+
+item_default_rod_name: "<white>鱼竿</white>"
+
+rod_lore_luck: "<dark_gray>幸运倍率: <white>x%luck%"
+rod_lore_level: "<dark_gray>所需钓鱼等级: <white>%level%"
+
+fish_file_not_found: "fish.yml 不存在！无法加载自定义鱼类。"
+fish_section_not_found: "<red>fish.yml 中找不到 'fishes' 节！</red>"
+fish_invalid_material: "鱼类 %fish% 的材料“%material%”无效，已默认使用 COD。"
+fish_load_error: "加载鱼类 '%fish%' 时出错：%error%"
+fish_loaded_success: "成功加载 %amount% 种自定义鱼类。"
+fish_lore_rarity: "<bold>稀有度：%rarity%</bold>"
+fish_lore_weight: "<gray>重量：<aqua>%weight% kg</aqua></gray>"
+
+bait_invalid_material: "鱼饵 %bait% 的材料“%material%”无效，已默认使用 STICK。"
+bait_load_error: "加载鱼饵 '%bait%' 时出错：%error%"
+bait_loaded_success: "成功加载 %amount% 种自定义鱼饵。"
+
+craft_recipes_section_not_found: "custom_recipes.yml 中未找到 'recipes' 部分。"
+craft_recipes_loaded: "已从 custom_recipes.yml 加载 %amount% 个制作配方。"
+craft_invalid_material: "配方中的材料“%material%”无效，已默认使用 STONE。"
+craft_recipe_load_error: "加载配方 '%recipe%' 时出错：%error%"
+craft_success: "<green>✔ 已制作：<white>%item%</white>（+%xp% 制作经验）</green>"
+craft_fail_materials: "<red>✖ 你没有所需的全部材料！</red>"
+craft_fail_level: "<red>✖ 制作此物品需要制作等级 <yellow>%required%</yellow>！（你的等级：%current%）</red>"
+craft_recipe_unknown: "<red>✖ 未知配方。</red>"
+craft_no_data: "<red>✖ 制作系统当前不可用（经验系统已禁用）。</red>"
+craft_internal_error: "<red>✖ 制作时发生内部错误，请联系管理员。</red>"
+craft_usage: "<yellow>用法：/pcraft</yellow> — 打开制作菜单"
+craft_no_recipes: "<gray>此分类中还没有配方。</gray>"
+
+crafting_level_up_title: "<gold><bold>制作等级提升！</bold></gold>"
+crafting_level_up_subtitle: "<white>新等级：<yellow>%level%</yellow></white>"
+
+db_connected_mysql: "已使用 HikariCP 成功连接 MySQL 数据库。"
+db_failed_connect_mysql: "连接 MySQL 数据库失败：%error%"
+db_failed_create_table: "创建 MySQL 表失败：%error%"
+db_failed_load_data: "从 MySQL 加载 %uuid% 的数据失败：%error%"
+db_failed_save_data: "保存 %uuid% 的数据到 MySQL 失败：%error%"
+db_failed_batch_save: "在 MySQL 中执行批量保存失败：%error%"
+db_connected_sqlite: "SQLite 数据库已成功初始化（已启用 WAL 模式）。"
+db_failed_connect_sqlite: "建立 SQLite 连接失败：%error%"
+db_failed_load_data_sqlite: "从 SQLite 加载 %uuid% 的数据失败：%error%"
+db_failed_save_data_sqlite: "保存 %uuid% 的数据到 SQLite 失败：%error%"
+db_failed_batch_save_sqlite: "在 SQLite 中执行批量保存失败：%error%"
+db_failed_close_sqlite: "关闭 SQLite 连接时发生错误：%error%"
+
+plugin_saving_cache: "正在保存所有缓存的玩家数据……"
+plugin_cache_saved: "已成功保存所有玩家数据。"
+plugin_cache_save_failed: "关闭时保存批量数据失败：%error%"
+plugin_db_closed: "数据库连接已成功关闭。"
+plugin_db_close_error: "关闭数据库时发生错误：%error%"
+plugin_resource_save_error: "<red>资源保存失败：%error%</red>"
+plugin_db_active: "数据库系统已启用！（经验：%xp_status%，图鉴发现：%discovery_status%）"
+plugin_db_init_failed: "初始化数据库失败！系统已禁用。原因：%error%"
+plugin_systems_disabled: "经验与图鉴发现系统已禁用，当前仅以钓鱼模式运行。"
+plugin_cmd_not_defined: "命令 'phoenixfish' 未在 plugin.yml 中定义！/phoenixfish 命令将无法使用。"
+
+reload_started: "<yellow>正在重载 PhoenixFish 配置……</yellow>"
+
+plugin_reloaded: "<green>PhoenixFish 配置已成功重载！</green>"
+
+reload_failed: "<red>重载失败——请查看控制台了解详情。</red>"
+
+tournament_disabled: "<red>锦标赛系统已在 config.yml 中禁用！</red>"
+tournament_already_active: "<red>已有锦标赛正在进行中！</red>"
+tournament_no_active: "<red>当前没有进行中的锦标赛。</red>"
+tournament_invalid_duration: "<red>无效的时长！必须在 1 到 1440 分钟之间。</red>"
+tournament_start: "<gold>🎣 钓鱼锦标赛开始！在 %minutes% 分钟内尽可能多地钓鱼吧！</gold>"
+tournament_stopped: "<green>钓鱼锦标赛已结束！</green>"
+tournament_bossbar_start: "🎣 钓鱼锦标赛"
+tournament_bossbar_progress: "🎣 锦标赛 | 领先者：%leader%（%score% 分）"
+tournament_end_announcement: "<gold>🎣 钓鱼锦标赛已结束！以下是获胜者："
+tournament_winner_line: "<yellow>第 %rank% 名：%player% - %score% 分"
+tournament_unknown_player: "未知玩家"
+tournament_no_winners: "<gray>锦标赛期间没有人钓到鱼。"
+
+addreward_no_item: "<red>你必须手持一个物品才能将其设为奖励！</red>"
+addreward_error: "<red>保存物品时出错，请查看控制台！</red>"
+addreward_success: "<green>已成功将你手中的物品设为第 %rank% 名的奖励！</green>"
+
+record_personal_broken: "<gold>★ 新的个人纪录！%fish_name%（%weight% kg）</gold>"
+record_server_broken: "<light_purple><bold>★ 新的全服纪录！★</bold></light_purple> <gold>%player%</gold> <white>钓到了 %fish_name%，重 %weight% kg！"
+
 skills_disabled: "<red>XP 系统未启用！技能不可用。</red>"
 skills_data_error: "<red>无法加载技能数据。请稍后重试。</red>"
 skills_invalid: "<red>无效的技能。</red>"
@@ -80,8 +194,6 @@ skills_name_fast: "<yellow>快手捕手"
 skills_name_hunter: "<red>大师猎人"
 skills_name_double: "<aqua>双重捕获"
 skills_name_bait: "<gold>幸运鱼饵"
-# v1.6.2 (Fix #1) — 新技能 i18n 键值（由 SkillManager.openMenu 使用）。
-# %pct% 是从配置读取的每级加成百分比（默认 5, 10, 10）。
 skills_name_big: "<#DAA520>大鱼猎手"
 skills_name_lucky: "<#55FFFF>幸运抛竿"
 skills_name_stamina: "<#FF6347>耐力"
@@ -89,7 +201,38 @@ skills_big_desc: "<gray>每级 +%pct%% 鱼的重量（更重 = 更值钱）。"
 skills_lucky_desc: "<gray>每级 +%pct%% 几率将钓获升级到下一稀有度。"
 skills_stamina_desc: "<gray>每级 +%pct%% 小游戏张力抗性（鱼线更晚断裂）。"
 
-# AddLevel 命令
+economy_disabled: "<red>经济系统已禁用！</red>"
+
+sell_all_success: "<green>已出售 %amount% 条鱼，获得 $%price%！</green>"
+sell_hand_success: "<green>已出售 %amount% 条鱼，获得 $%price%！</green>"
+sell_no_fish: "<red>你背包里没有可卖的鱼。</red>"
+sell_cancelled: "<red>鱼类出售被其他插件取消。</red>"
+sell_gui_title: "<dark_gray>» <gold>鱼市</gold>"
+sell_gui_confirm: "<green>✔ 全部出售并收钱</green>"
+sell_gui_cancel: "<red>✖ 取消并退回物品</red>"
+
+catch_cancelled: "<gray>捕获被其他插件取消。</gray>"
+
+fishing_mode_disabled: "<red>此功能已在本服务器禁用！（config: fishing-mode.enabled）</red>"
+fishing_mode_cooldown: "<red>切换过于频繁！请等待 <yellow>%seconds%</yellow> 秒。</red>"
+fishing_mode_player_not_found: "<red>未找到玩家或玩家不在线：<yellow>%player%</yellow></red>"
+fishing_mode_vanilla_enabled:
+  - "<dark_gray>[<gold>PhoenixFish</gold>]</dark_gray> <green>原版钓鱼：<dark_green>已启用</dark_green></green>"
+  - "<gray>你现在使用原版 Minecraft 鱼竿钓鱼。</gray>"
+  - "<gray>附魔书和原版战利品掉落照常生效。</gray>"
+  - "<gray>要切换回来：<yellow>/phoenixfish toggle</yellow></gray>"
+fishing_mode_custom_enabled:
+  - "<dark_gray>[<gold>PhoenixFish</gold>]</dark_gray> <green>PhoenixFish 钓鱼：<dark_green>已启用</dark_green></green>"
+  - "<gray>自定义鱼类、小游戏和插件奖励已恢复。</gray>"
+  - "<gray>要切换到原版模式：<yellow>/phoenixfish toggle</yellow></gray>"
+fishing_mode_broadcast: "<dark_gray>[<gold>PhoenixFish</gold>]</dark_gray> <white>%player% 现在使用 <yellow>%mode%</yellow> 钓鱼。</white>"
+fishing_mode_changed_other: "<green>已为 %player% 切换模式：<yellow>%mode%</yellow></green>"
+fishing_mode_reset: "<green>%player% 已重置为默认模式：<yellow>%mode%</yellow></green>"
+fishing_mode_status: "<gray>当前钓鱼模式：<yellow>%mode%</yellow> <dark_gray>(%source%)</dark_gray></gray>"
+fishing_mode_status_other: "<gray>%player% 的当前钓鱼模式：<yellow>%mode%</yellow> <dark_gray>(%source%)</dark_gray></gray>"
+fishing_mode_source_choice: "玩家选择"
+fishing_mode_source_default: "默认"
+
 addlevel_xp_disabled: "<red>此命令需要启用 XP 系统！</red>"
 addlevel_data_error: "<red>无法加载你的数据，请稍后重试。</red>"
 addlevel_invalid_number: "<red>请输入有效数字！</red>"
@@ -97,94 +240,120 @@ addlevel_out_of_range: "<red>等级变化必须在 -1000 到 1000 之间。</red
 addlevel_success_fishing: "<green>成功增加 %amount% 钓鱼等级！新等级：<yellow>%level%</yellow></green>"
 addlevel_success_crafting: "<green>成功增加 %amount% 制作等级！新等级：<yellow>%level%</yellow></green>"
 
-# Sell 命令
-sell_success: "<green>✔ 以 <gold>$%price%</gold> 卖出 %count% 条鱼！</green>"
-sell_no_fish: "<red>你背包里没有可卖的鱼。</red>"
-sell_menu_title: "<dark_gray>» <gold>卖鱼"
-sell_no_fish_inventory: "<red>背包里没有可卖的鱼。</red>"
+rod_level_required: "<red>这根鱼竿需要钓鱼等级 <yellow>%level%</yellow>！（你的等级：%current%）</red>"
 
-# Catalog
-catalog_title: "<dark_gray>» <gradient:#9D00FF:#00CED1>鱼类图鉴</gradient>"
-catalog_discovered: "<gray>已发现：<yellow>%count%<dark_gray>/<white>%total%"
-catalog_undiscovered: "<dark_gray>未发现：<red>%count%"
-catalog_hover_discovered: "<gold>%fish_name%\n<gray>稀有度：%rarity%\n<gray>重量记录：%weight%"
-catalog_hover_undiscovered: "<dark_gray>???\n<gray>尚未发现"
+mode_custom: "PhoenixFish"
+mode_vanilla: "原版"
 
-# Tournament 锦标赛
-tournament_title: "<dark_gray>» <gold><bold>钓鱼锦标赛</bold></gold>"
-tournament_started: "<green>钓鱼锦标赛已开始！时长：%minutes% 分钟。</green>"
-tournament_stopped: "<green>钓鱼锦标赛已结束！</green>"
-tournament_no_active: "<red>当前没有进行中的锦标赛。</red>"
-tournament_already_running: "<red>锦标赛已在进行中。</red>"
-tournament_stats: "<gray>参赛者：<white>%players% <dark_gray>| 剩余时间：<yellow>%time%"
-tournament_leaderboard_header: "<gold><bold>锦标赛排行榜"
-tournament_leaderboard_line: "<yellow>%rank%. <white>%player% <dark_gray>— <aqua>%points% 分"
-tournament_leaderboard_empty: "<gray>暂无参赛者。"
-tournament_no_permission: "<red>你没有权限管理锦标赛。</red>"
-tournament_reward_added: "<green>奖励已添加给第 %rank% 名。</green>"
-tournament_reward_given: "<gold>你获得了 %rank% 名奖励！</gold>"
-
-# Tournament 结束广播
-tournament_end_announce: "<gold><bold>钓鱼锦标赛结束！</bold></gold>"
-tournament_end_winner: "<gold>冠军：<white>%player% <dark_gray>— <aqua>%points% 分"
-tournament_end_top3: "<gold>%rank%. <white>%player% <dark_gray>— <aqua>%points% 分"
-
-# Toggle 命令
-toggle_self_on: "<green>已切换为：插件钓鱼模式</green>"
-toggle_self_off: "<green>已切换为：原版钓鱼模式</green>"
-toggle_self_status_plugin: "<gray>当前模式：<green>插件钓鱼</green>"
-toggle_self_status_vanilla: "<gray>当前模式：<red>原版钓鱼</red>"
-toggle_other_on: "<green>已将 %player% 切换为：插件钓鱼模式</green>"
-toggle_other_off: "<green>已将 %player% 切换为：原版钓鱼模式</green>"
-toggle_other_reset: "<green>已将 %player% 重置为默认模式。</green>"
-toggle_player_not_found: "<red>玩家未找到：<yellow>%player%</yellow>"
-
-# Reload 命令
-reload_success: "<green>✔ PhoenixFish 配置已重新加载！</green>"
-reload_no_permission: "<red>你没有权限重新加载插件。</red>"
-
-# ItemFixer
-fix_inventory: "<green>已更新你的鱼竿/鱼饵物品。</green>"
-fixall_complete: "<green>已更新全服物品。</green>"
-fix_nothing: "<gray>没有需要修复的物品。</gray>"
-
-# Records 纪录
-record_personal: "<gold><bold>★ 个人纪录！</bold></gold> <white>%fish_name% <dark_gray>— <aqua>%weight% kg"
-record_server: "<#9D00FF><bold>★ 全服纪录！</bold></#9D00FF> <white>%fish_name% <dark_gray>— <aqua>%weight% kg"
-record_progress: "<gray>距离纪录还差：<yellow>%diff% kg"
-
-# Errors
-error_no_rod: "<red>你手里没有鱼竿！</red>"
-error_invalid_rod: "<red>此鱼竿无效。</red>"
-error_no_bait: "<red>你需要鱼饵才能钓鱼。</red>"
-error_low_level: "<red>等级不够！需要 <yellow>%required%</yellow> | 你的：%current%</red>"
-error_inventory_full: "<red>背包满了！鱼掉在了地上。</red>"
-
-# Weather 天气
-weather_clear: "<gray>天气：晴"
-weather_rain: "<aqua>天气：雨 <dark_gray>(钓鱼运气 +0.2)"
-weather_storm: "<dark_aqua>天气：暴风雨 <dark_gray>(钓鱼运气 +0.5)"
-
-# Misc 杂项
-plugin_enabled: "<green>PhoenixFish 已启用！</green>"
-plugin_disabled: "<gray>PhoenixFish 已禁用。</gray>"
-plugin_version: "<gray>版本：%version%</gray>"
-plugin_resource_save_error: "<red>资源保存失败：%error%</red>"
-fish_section_not_found: "<red>fish.yml 中找不到 'fishes' 节！</red>"
-
-# ──────────────────────────────────────────────────────────
-#  v1.8.5 — 新增键 (/pf settings + 成就/契约/技能 i18n)
-# ──────────────────────────────────────────────────────────
 skills_effect_disabled: "<dark_red>（效果在配置中已禁用 — 点数仍会保留）"
+
 achievements_disabled: "<red>成就系统已禁用。</red>"
 achievements_menu_title: "<dark_gray>» <gold>成就 <dark_gray>（<white>%unlocked%/%total%</white>）"
+
 achievement_name_unlocked: "<gold><bold>%id%</bold></gold>"
 achievement_name_locked: "<gray><italic>%id%</italic></gray>"
+
 contracts_disabled: "<red>契约系统已禁用。</red>"
 contracts_gui_title: "<dark_gray>» <gold>每日契约</gold>"
+
 contract_progress_pending: "<gray>进度：<yellow>%current%<gray>/<white>%needed%"
 contract_progress_done: "<gray>进度：<green>%current%<gray>/<white>%needed% <green>✔"
 contract_reward_money: "<gray>奖励：<gold>$%money% <aqua>+%xp% 经验"
-
-# v1.8.8 — 契约奖励领取确认（由 ContractManager.handleSlotClick 使用）
 contract_claimed: "<green><bold>✔ 奖励已领取！</bold></green> <white>%name%</white> <dark_gray>— <gold>$%money% <aqua>+ %xp% 经验"
+
+settings_usage_language: "<red>用法：<yellow>/pf settings language <语言代码>"
+settings_available: "<gray>可用：<white>%languages%"
+settings_language_unknown: "<red>未知语言代码：<yellow>%language%"
+settings_language_already: "<yellow>语言已设置为 <white>%language%<yellow>，无需更改。"
+settings_language_switching: "<gray>正在切换语言：<yellow>%from% <gray>→ <green>%to%<gray>，正在重载..."
+settings_language_switched: "<green>✔ 语言已切换为 <white>%language%</white>。所有消息、鱼类、鱼饵、鱼竿、契约、成就和技能现在都使用新语言。"
+settings_features_usage: "<red>用法：<yellow>/pf settings features <feature_name> <true|false>"
+settings_features_available: "<gray>可用功能（使用 /pf settings list 查看全部详情）："
+settings_feature_line: " <dark_gray>• <white>%feature% <dark_gray>= <yellow>%value%"
+settings_invalid_boolean: "<red>无效的布尔值：<yellow>%value%<red>。请使用 <yellow>true<red> 或 <yellow>false<red>。"
+settings_feature_unknown: "<red>未知功能：<yellow>%feature%"
+settings_feature_unknown_hint: "<gray>运行 <yellow>/pf settings list<gray> 查看可用功能。"
+settings_feature_already: "<yellow>功能 <white>%feature% <yellow>已经是 <white>%value%<yellow>，无需更改。"
+settings_feature_toggling: "<gray>正在切换功能 <yellow>%feature% <gray>：<yellow>%from% <gray>→ <green>%to%<gray>，正在重载管理器..."
+settings_feature_toggled: "<green>✔ 功能 <white>%feature%</white> 现在为 <white>%value%</white>，管理器已重新初始化。"
+settings_list_header: "<gold><bold>=== PhoenixFish 设置 ===</bold></gold>"
+settings_list_language: "<gray>语言：<yellow>%language%"
+settings_list_features_header: "<gold><bold>功能：</bold></gold>"
+settings_list_feature_on: " <dark_gray>• <white>%feature% <dark_gray>= <green>开启"
+settings_list_feature_off: " <dark_gray>• <white>%feature% <dark_gray>= <red>关闭"
+settings_list_skills_header: "<gold><bold>技能子开关：</bold></gold>"
+settings_list_skill_master_on: " <dark_gray>• <white>skills (主开关) <dark_gray>= <green>开启"
+settings_list_skill_master_off: " <dark_gray>• <white>skills (主开关) <dark_gray>= <red>关闭"
+settings_list_skill_on: "   <dark_gray>• <gray>skills.types.<white>%skill% <dark_gray>= <green>开启"
+settings_list_skill_off: "   <dark_gray>• <gray>skills.types.<white>%skill% <dark_gray>= <red>关闭"
+settings_help_title: "<gold><bold>PhoenixFish 设置</bold></gold>"
+settings_help_usage_header: "<gray>用法："
+settings_help_language_cmd: "<yellow>  /pf settings language <语言代码>"
+settings_help_language_desc: "<gray>    切换当前语言，立即重载所有资源。"
+settings_help_features_cmd: "<yellow>  /pf settings features <功能名> <true|false>"
+settings_help_features_desc: "<gray>    切换 config.yml 中 features.* 下的功能开关。"
+settings_help_skills_cmd: "<yellow>  /pf settings features skills <true|false>"
+settings_help_skills_desc: "<gray>    整个技能系统的总开关。"
+settings_help_skilltypes_cmd: "<yellow>  /pf settings features skills.types.<技能ID> <true|false>"
+settings_help_skilltypes_desc: "<gray>    单个技能的子开关（fast, hunter, double, bait, big-catch, lucky-cast, stamina）。"
+settings_help_list_cmd: "<yellow>  /pf settings list"
+settings_help_list_desc: "<gray>    显示当前语言、所有功能开关及技能子开关。"
+
+# FishCommand messages (season / debug / respec / catalog search)
+cmd_achievements_disabled: "<red>成就系统已禁用。"
+cmd_contracts_disabled: "<red>契约系统已禁用。"
+cmd_season_disabled: "<red>赛季系统已禁用。"
+cmd_season_header: "<gold>=== 钓鱼赛季 %season% ==="
+cmd_season_time_remaining: "<gray>剩余时间：<yellow>%days%天 %hours%小时"
+cmd_season_your_score: "<gray>你的分数：<aqua>%score%"
+cmd_season_leaderboard_line: "<yellow>%rank%. <white>%player% <dark_gray>— <aqua>%points% 分"
+cmd_debug_usage: "<yellow>用法：<white>/pf debug player <玩家名> | /pf debug rod | /pf debug self"
+cmd_debug_usage_player: "<yellow>用法：<white>/pf debug player <玩家名>"
+cmd_debug_no_cache: "<red>经验/图鉴系统已禁用——没有可用的钓鱼数据。"
+cmd_debug_data_not_loaded_self: "<red>你的钓鱼数据尚未加载。"
+cmd_debug_player_not_found: "<red>未找到玩家：<yellow>%player%"
+cmd_debug_data_not_loaded: "<red>未加载 <yellow>%player%</yellow> 的钓鱼数据。"
+cmd_debug_hand_empty: "<red>你的主手为空。"
+cmd_debug_rod_header: "<gold>=== 鱼竿调试 ==="
+cmd_debug_material: "<gray>材料：<white>%material%"
+cmd_debug_cmd: "<gray>CustomModelData：<white>%cmd%"
+cmd_debug_display_name: "<gray>显示名称：<white>%name%"
+cmd_debug_luck_pdc: "<gray>幸运 PDC：<white>%luck%"
+cmd_debug_luck_none: "<red>(无)"
+cmd_debug_rod_matched: "<gray>在 rods.yml 中匹配到鱼竿：<green>是"
+cmd_debug_rod_luck: "<gray>  luck-multiplier：<white>%luck%"
+cmd_debug_rod_level: "<gray>  fishing-level-requirement：<white>%level%"
+cmd_debug_rod_minigame_yes: "<gray>  包含 minigame 配置：<green>是"
+cmd_debug_rod_minigame_no: "<gray>  包含 minigame 配置：<red>否"
+cmd_debug_rod_not_matched: "<gray>在 rods.yml 中匹配到鱼竿：<red>否（不是自定义鱼竿）"
+cmd_debug_summary_header: "<gold>=== 调试：<white>%player%</white> ==="
+cmd_debug_level: "<gray>钓鱼等级：<white>%level% <dark_gray>(经验：<white>%xp%<dark_gray>)"
+cmd_debug_crafting_level: "<gray>制作等级：<white>%level% <dark_gray>(经验：<white>%xp%<dark_gray>)"
+cmd_debug_balance: "<gray>余额：<green>$%balance%"
+cmd_debug_skill_points: "<gray>技能点：<yellow>%points%"
+cmd_debug_skill_fast: "<gray>快速捕获：<white>%level%/%max%"
+cmd_debug_skill_hunter: "<gray>大师猎人：<white>%level%/%max%"
+cmd_debug_skill_double: "<gray>双重捕获：<white>%level%/%max%"
+cmd_debug_skill_bait: "<gray>幸运鱼饵：<white>%level%/%max%"
+cmd_debug_discovered: "<gray>已发现鱼类：<white>%count%"
+cmd_respec_unavailable: "<red>经验/图鉴系统已禁用——无法重置技能。"
+cmd_respec_cost_too_high: "<red>重置需要 <yellow>$%cost%<red>，但你只有 <yellow>$%balance%<red>。"
+cmd_respec_complete: "<green>✔ <white>%player%<green> 的技能重置完成，已退还 <white>%points%<green> 技能点。"
+cmd_respec_cost: "<gray>费用：<red>-$%cost%"
+cmd_catalog_search_usage: "<yellow>用法：<white>/pf catalog search <关键词>"
+cmd_catalog_search_too_short: "<red>关键词太短（至少 2 个字符）。"
+cmd_catalog_search_none: "<gray>未找到与 '<white>%query%<gray>' 匹配的鱼类。"
+cmd_catalog_search_header: "<gold>=== 鱼类搜索：'<white>%query%<gold>'（%count% 个结果）==="
+cmd_catalog_search_line: "<aqua>%id% <dark_gray>» <white>%name% <dark_gray>（稀有度 %rarity%）"
+settings_feature_not_boolean: "<red><yellow>%feature%</yellow> 不是布尔开关，无法在此更改。</red>"
+bait_equipped: "<green>✔ 已装备鱼饵：<white>%bait%</white> <gray>（潜行+右键卸下）"
+bait_unequipped: "<gray>已从鱼竿上卸下鱼饵。"
+bait_bound_depleted: "<gray>鱼竿上绑定的鱼饵已用完，已自动卸下。"
+achievement_unlocked_chat: "<gold><bold>★ 成就解锁！</bold></gold> <white>%title%</white> <dark_gray>— <gray>%type%"
+achievement_title_big: "<gold><bold>★ 成就！</bold></gold>"
+achievement_unlocked: "<green>✔ 已解锁"
+achievement_locked: "<dark_red>✖ 未解锁"
+achievement_fallback_type: "<gray>类型：<white>%type%"
+achievement_fallback_target: "<gray>目标：<white>%target%"
+achievement_fallback_tier: "<gray>等级：<white>%tier%"
+contracts_new_daily: "<gold><bold>★ 新的每日契约！</bold></gold> <gray>使用 <yellow>/pf contracts</yellow> 打开。</gray>"

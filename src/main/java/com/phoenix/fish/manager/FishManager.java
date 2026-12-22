@@ -286,7 +286,7 @@ public class FishManager {
                 String baseNameStr = plugin.getContentLanguageManager().getFishName(key, inlineName);
                 Component baseName = miniMessage.deserialize(baseNameStr);
                 String plainName = PlainTextComponentSerializer.plainText().serialize(baseName);
-                Component finalName = miniMessage.deserialize(rarityColor + plainName);
+                Component finalName = ItemUtils.noItalic(miniMessage.deserialize(rarityColor + plainName));
 
                 String materialStr = fishSec.getString("material", "COD").toUpperCase();
                 Material material = Material.matchMaterial(materialStr);
@@ -315,13 +315,13 @@ public class FishManager {
                     List<Component> loreComponents = new ArrayList<>();
                     String rarityLoreStr = plugin.getMessageManager().getPlainMessage("fish_lore_rarity");
                     rarityLoreStr = rarityLoreStr.replace("%rarity%", rarityName);
-                    loreComponents.add(miniMessage.deserialize(rarityColor + rarityLoreStr));
+                    loreComponents.add(ItemUtils.noItalic(miniMessage.deserialize(rarityColor + rarityLoreStr)));
 
                     // v1.8.5 — Localized lore (with inline fallback).
                     List<String> inlineLore = fishSec.getStringList("lore");
                     List<String> loreLines = plugin.getContentLanguageManager().getFishLore(key, inlineLore);
                     for (String line : loreLines) {
-                        loreComponents.add(miniMessage.deserialize(line));
+                        loreComponents.add(ItemUtils.noItalic(miniMessage.deserialize(line)));
                     }
                     meta.lore(loreComponents);
                     item.setItemMeta(meta);

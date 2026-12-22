@@ -113,6 +113,7 @@ public class EconomyManager {
 
         double total = 0.0;
         int count = 0;
+        Map<String, Integer> soldByFish = new java.util.HashMap<>();
 
         // v1.4.0 (C-3 fix) — Two-pass approach.
         // ESKİ DAVRANIŞ (BUG): Eşyalar satıştan ÖNCE silinirdi. Eğer FishSellEvent
@@ -131,6 +132,7 @@ public class EconomyManager {
                 if (fish != null) {
                     total += calculatePrice(item, fish);
                     count += item.getAmount();
+                    soldByFish.merge(fishId, item.getAmount(), Integer::sum);
                     slotsToClear.add(i);   // slot'u silme listesine ekle (silme!
                 }
             }
@@ -148,6 +150,7 @@ public class EconomyManager {
                 player.getInventory().setItem(slot, null);
             }
             processSaleComplete(player, data, total, count);
+            applyMarketDecay(soldByFish);
         }
     }
 
@@ -176,8 +179,28 @@ public class EconomyManager {
         data.addBalance(total);
         Map<String, String> ph = Map.of(
                 "%amount%", String.valueOf(count),
-                "%price%", String.format("%.2f", total));
+                "%price%", String.format(Locale.US, "%.2f", total));
         player.sendMessage(plugin.getMessageManager().getMessage("sell_all_success", true, ph));
+
+        SoundUtils.playFromConfig(plugin, player, "sounds.sell_success",
+                Sound.ENTITY_PLAYER_LEVELUP, 0.5f, 1.5f);
+
+        if (plugin.getApi() != null) {
+            try {
+                plugin.getApi().triggerFishSell(player, total, count);
+            } catch (Exception e) {
+                plugin.getLogger().warning("Error triggering fish sell event via API: " + e.getMessage());
+            }
+        }
+    }
+
+    private void applyMarketDecay(Map<String, Integer> soldByFish) {
+        MarketManager market = plugin.getMarketManager();
+        if (market == null || !market.isEnabled() || soldByFish.isEmpty()) return;
+        for (Map.Entry<String, Integer> entry : soldByFish.entrySet()) {
+            market.applyDecay(entry.getKey(), entry.getValue());
+        }
+        market.save();
     }
 
     public void openSellGUI(Player player) {
@@ -211,6 +234,7 @@ public class EconomyManager {
 
         double total = 0.0;
         int count = 0;
+        Map<String, Integer> soldByFish = new java.util.HashMap<>();
 
         // v1.4.0 (C-3 fix) — Two-pass approach. Eski davranışta balıklar satıştan ÖNCE silinirdi
         // → event cancel olursa oyuncu eşyalarını kaybederdi. Şimdi: önce hesapla, slot'ları
@@ -231,6 +255,7 @@ public class EconomyManager {
                 if (fish != null) {
                     total += calculatePrice(item, fish);
                     count += item.getAmount();
+                    soldByFish.merge(fishId, item.getAmount(), Integer::sum);
                     fishSlots.add(i);
                     continue;
                 }
@@ -261,6 +286,7 @@ public class EconomyManager {
 
         player.closeInventory();
         processSaleComplete(player, data, total, count);
+        applyMarketDecay(soldByFish);
     }
 
     public void sellHand(Player player) {
@@ -303,38 +329,7 @@ public class EconomyManager {
         }
         player.getInventory().setItemInMainHand(null);
         processSaleComplete(player, data, price, amount);
-    }
-
-    private void processSale(Player player, FishingData data, double total, int count) {
-        if (total <= 0) {
-            player.sendMessage(plugin.getMessageManager().getMessage("sell_no_fish", true));
-            return;
-        }
-
-        FishSellEvent event = new FishSellEvent(player, total, count);
-        Bukkit.getPluginManager().callEvent(event);
-        if (event.isCancelled()) {
-            player.sendMessage(plugin.getMessageManager().getMessage("sell_cancelled", true));
-            return;
-        }
-
-        data.addBalance(total);
-
-        Map<String, String> ph = Map.of(
-                "%amount%", String.valueOf(count),
-                "%price%", String.format(Locale.US, "%.2f", total));
-        player.sendMessage(plugin.getMessageManager().getMessage("sell_all_success", true, ph));
-
-        SoundUtils.playFromConfig(plugin, player, "sounds.sell_success",
-                Sound.ENTITY_PLAYER_LEVELUP, 0.5f, 1.5f);
-
-        if (plugin.getApi() != null) {
-            try {
-                plugin.getApi().triggerFishSell(player, total, count);
-            } catch (Exception e) {
-                plugin.getLogger().warning("Error triggering fish sell event via API: " + e.getMessage());
-            }
-        }
+        applyMarketDecay(Map.of(fish.id(), amount));
     }
 
     private ItemStack createButton(Material mat, String name, String action) {

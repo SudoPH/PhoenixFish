@@ -177,11 +177,12 @@ public class SeasonManager {
         ConfigurationSection rewards = plugin.getConfig().getConfigurationSection("features.seasons.end-rewards");
         int rank = 1;
         for (Map.Entry<UUID, Integer> entry : leaderboard.entrySet()) {
+            int currentRank = rank++;
             Player player = Bukkit.getPlayer(entry.getKey());
             if (player == null) continue;
 
             if (rewards != null) {
-                ConfigurationSection rankSec = rewards.getConfigurationSection(String.valueOf(rank));
+                ConfigurationSection rankSec = rewards.getConfigurationSection(String.valueOf(currentRank));
                 if (rankSec != null) {
                     double money = rankSec.getDouble("money", 0);
                     if (money > 0) {
@@ -197,10 +198,9 @@ public class SeasonManager {
                                 cmd.replace("%player%", player.getName()));
                     }
                     player.sendMessage(miniMessage.deserialize(
-                            "<gold>Season Rank " + rank + ": <white>$" + String.format("%.2f", money)));
+                            "<gold>Season Rank " + currentRank + ": <white>$" + String.format("%.2f", money)));
                 }
             }
-            rank++;
         }
 
         // Participation reward
