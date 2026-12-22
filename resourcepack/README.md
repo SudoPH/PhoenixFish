@@ -9,9 +9,10 @@ Pixel-art resource pack that gives PhoenixFish custom items (rods, baits, fish) 
 | 1 | Fishing rods (`CMD 20001-20013`, `21001-21008`) | 21 (+21 cast) | Done |
 | 2 | Fish (`CMD 10001-10032`) | 32 | Done |
 | 3 | Baits (`CMD 40001-40022`, `41001-41006`) | 28 | Done |
-| 4 | Minigame action-bar pixel icons (optional font glyphs) | 9 glyphs | Done |
+| 4 | Minigame action bar + GUI symbol pixel glyphs (font) | 9 + 16 glyphs | Done |
+| 5 | GUI icons — Catalog, Skill Tree, Sell, Achievements, Contracts (`CMD 50001-50403`) | 26 | Done |
 
-All **102 item sprites** (21 rods, 32 fish, 28 baits) are generated from the plugin's YAML configs (`CMD` values read from `rods.yml`, `fish.yml`, `baits.yml`). Previews: `resourcepack/preview/rods.png`, `resourcepack/preview/fish.png`, `resourcepack/preview/baits.png`.
+All **128 item sprites** (21 rods, 32 fish, 28 baits, 8 skill icons, 18 other GUI icons) are generated from the plugin's YAML configs and fixed GUI CMD maps. Previews: `resourcepack/preview/rods.png`, `resourcepack/preview/fish.png`, `resourcepack/preview/baits.png`, `resourcepack/preview/minigame_ui.png`, `resourcepack/preview/gui.png`.
 
 ## Install
 
@@ -41,7 +42,8 @@ tools/resourcepack/
   gen_rods.py   rod palette/template renderer + preview sheet
   gen_fish.py   parametric fish sprites + preview sheet
   gen_baits.py  bait sprites (base + enhanced) + preview sheet
-  gen_ui.py     optional minigame action-bar font glyphs + default font hook
+  gen_ui.py     minigame action-bar + GUI symbol font glyphs + default font hook
+  gen_gui.py    GUI icon sprites (skills, catalog, sell, achievements, contracts) + preview
   gen_models.py model + dispatcher generator
   build.py      runs generators, validates the pack, zips it
 ```
@@ -54,5 +56,6 @@ tools/resourcepack/
 - Enhanced variants (`enhanced_*`) reuse the tier animation with a white-hot core, faster playback, smoother twinkle sparkles, a star glint and a breathing semi-transparent aura.
 - Fish are 32 static 32x32 sprites facing left (vanilla item convention) with tinted 1px outlines and a few special silhouettes (pufferfish, manta ray, kraken, serpents, void whale, world eater).
 - Baits are 28 centered item sprites (22 base + 6 enhanced variants). Enhanced baits reuse the base art with brighter accents, a soft semi-transparent glow halo and sparkles.
-- The minigame action bar uses vanilla/Unicode characters (🎣 ▰ ▱ 🐠 🐟 🧵 ▮ · │). `assets/minecraft/font/default.json` prepends a bitmap provider that maps those exact characters to pixel-art glyphs (white bars/dots keep the plugin's green/orange/red colors). Because the pack only overrides character rendering, the minigame stays **completely optional**: without the pack the action bar behaves exactly as before, with no plugin changes.
-- All IDs, materials and CMD values come from the plugin YAML configs - never hardcode new values in the generator.
+- The minigame action bar uses vanilla/Unicode characters (🎣 ▰ ▱ 🐠 🐟 🧵 ▮ · │). `assets/minecraft/font/default.json` prepends a bitmap provider that maps those exact characters to pixel-art glyphs (white bars/dots keep the plugin's green/orange/red colors). The same sheet also covers the symbols used across PhoenixFish GUI titles/lore (`»`, `«`, `✔`, `✖`, `✓`, `✦`, `★`, `•`, `→`, `≥`, `►`, `×`, `◆`, `◇`, `✧`, `⚡`). Because the pack only overrides character rendering, the minigame and GUIs stay **completely optional**: without the pack they behave exactly as before, with no plugin changes.
+- GUI icons are assigned via `custom_model_data` (`50001-50403`) in the Java managers on item-form materials (no block or barrier overrides, so the pack never breaks vanilla block items). The 32x32 pixel-art icons cover: Catalog categories/navigation/unknown, Skill Tree (points star + 7 skills), Sell confirm/cancel, Achievements (bronze/silver/gold/diamond/locked medals) and Contracts (active/claimable/claimed scrolls).
+- All IDs, materials and CMD values for custom items come from the plugin YAML configs; GUI CMD values are a fixed, documented map (`SkillManager`, `CatalogManager`, `EconomyManager`, `AchievementManager`, `ContractManager`).

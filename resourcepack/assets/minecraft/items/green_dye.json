@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/green_dye"
+    },
+    "entries": [
+      {
+        "threshold": 50403,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/gui_contract_claimed"
+        }
+      }
+    ]
+  }
+}

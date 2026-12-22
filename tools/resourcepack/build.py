@@ -39,7 +39,8 @@ from gen_baits import generate_baits, make_baits_preview
 from gen_fish import generate_fish, make_fish_preview
 from gen_models import generate_models
 from gen_rods import generate_rods, make_rods_preview, render_rod
-from gen_ui import generate_ui, make_ui_preview
+from gen_ui import build_sheet as build_ui_sheet, generate_ui, make_ui_preview
+from gen_gui import generate_gui, gui_items, make_gui_preview
 
 # Pack format range:
 #   34 = 1.21 - 1.21.3   (legacy model overrides only)
@@ -48,7 +49,7 @@ from gen_ui import generate_ui, make_ui_preview
 #   97.1 = 26.3          (declared ceiling for modern clients)
 PACK_META = {
     "pack": {
-        "description": "§bPhoenixFish §7- custom rods, baits & fish pixel art",
+        "description": "§bPhoenixFish §7- custom rods, fish, baits §8+ §dminigame FX",
         "pack_format": 46,
         "supported_formats": [34, 64],
         "min_format": [34, 0],
@@ -70,23 +71,75 @@ def write_pack_meta() -> Path:
 
 
 def make_pack_icon() -> Path:
+    """128x128 pack icon: underwater scene with the cosmic rod and the
+    golden hooked-fish minigame glyph as a small "catch" effect."""
     size = 128
-    icon = Image.new("RGBA", (size, size), (20, 26, 44, 255))
+    icon = Image.new("RGBA", (size, size), (10, 22, 38, 255))
     draw = ImageDraw.Draw(icon)
-    # inner frame + soft corner pixels
-    draw.rectangle([0, 0, size - 1, size - 1], outline=(46, 64, 96, 255), width=4)
-    draw.rectangle([6, 6, size - 7, size - 7], outline=(255, 206, 74, 255), width=1)
-    draw.rectangle([10, 10, size - 11, size - 11], fill=(16, 21, 38, 255))
-    # faint pixel sparkles
-    for x, y, color in (
-        (18, 22, (66, 88, 132, 255)), (102, 20, (66, 88, 132, 255)),
-        (20, 100, (66, 88, 132, 255)), (104, 102, (66, 88, 132, 255)),
-        (32, 40, (255, 206, 74, 255)), (96, 54, (255, 246, 196, 255)),
-        (24, 78, (176, 96, 255, 255)), (100, 84, (176, 96, 255, 255)),
+
+    # Deep-water gradient in chunky pixel bands
+    bands = [
+        (12, (9, 20, 38)), (16, (10, 28, 48)), (18, (11, 36, 58)),
+        (20, (10, 42, 62)), (24, (9, 38, 58)), (38, (8, 30, 48)),
+    ]
+    y = 0
+    for h, col in bands:
+        draw.rectangle([0, y, size - 1, min(size - 1, y + h - 1)], fill=(*col, 255))
+        y += h
+    # Soft diagonal light shafts (overlay so alpha blends properly)
+    overlay = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    odraw = ImageDraw.Draw(overlay)
+    for i, alpha in enumerate((34, 22, 12)):
+        x0 = 18 + i * 26
+        odraw.polygon([(x0, 8), (x0 + 18, 8), (x0 + 58, 119), (x0 + 26, 119)],
+                      fill=(90, 200, 255, alpha))
+
+    # Rounded bubbles (pixel rings)
+    for cx, cy, r, a in (
+        (99, 22, 4, 150), (104, 44, 6, 120), (18, 38, 5, 115), (108, 70, 3, 135),
+        (22, 74, 4, 95), (40, 18, 3, 100), (112, 30, 2, 140),
     ):
-        draw.rectangle([x, y, x + 1, y + 1], fill=color)
+        odraw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(170, 236, 255, a), width=2)
+        odraw.point((cx - r + 1, cy - r + 1), fill=(255, 255, 255, min(255, a + 70)))
+    icon.alpha_composite(overlay)
+
+    # Frame: dark outer, gold inner tooth, corner accents
+    draw.rectangle([0, 0, size - 1, size - 1], outline=(40, 58, 90, 255), width=4)
+    draw.rectangle([5, 5, size - 6, size - 6], outline=(255, 206, 74, 255), width=1)
+    for x, y in ((4, 4), (size - 8, 4), (4, size - 8), (size - 8, size - 8)):
+        draw.rectangle([x, y, x + 3, y + 3], fill=(255, 232, 156, 255))
+
+    # Cosmic rod (animated texture frame 0 enlarged with nearest-neighbour)
     rod = render_rod("cosmic", enhanced=True, cast=False).resize((96, 96), Image.NEAREST)
-    icon.alpha_composite(rod, (16, 16))
+    icon.alpha_composite(rod, (8, 10))
+
+    # Golden hooked fish from the minigame glyph sheet, scaled up 3x
+    sheet = build_ui_sheet()
+    fish = sheet.crop((0, 16, 16, 32)).resize((48, 48), Image.NEAREST)
+    icon.alpha_composite(fish, (72, 70))
+
+    # Sparkles around rod tip and fish (overlay for soft arms)
+    sp_overlay = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    sp_draw = ImageDraw.Draw(sp_overlay)
+    for cx, cy, col in (
+        (100, 20, (255, 246, 196, 230)), (112, 16, (255, 206, 74, 200)),
+        (90, 90, (255, 255, 255, 220)), (76, 78, (255, 220, 120, 190)),
+    ):
+        sp_draw.point((cx, cy), fill=col)
+        for dx, dy in ((3, 0), (-3, 0), (0, 3), (0, -3)):
+            sp_draw.point((cx + dx, cy + dy), fill=(*col[:3], max(0, col[3] - 90)))
+    icon.alpha_composite(sp_overlay)
+
+    # A slim minigame progress bar along the bottom edge
+    bar_y = 112
+    for i in range(10):
+        x = 19 + i * 9
+        filled = i < 7
+        col = (46, 204, 113, 255) if filled else (59, 74, 90, 255)
+        edge = (140, 255, 190, 180) if filled else (100, 130, 160, 180)
+        draw.rectangle([x, bar_y, x + 7, bar_y + 4], fill=col, outline=edge)
+    draw.rectangle([110, bar_y - 1, 112, bar_y + 5], fill=(255, 206, 74, 255))
+
     path = PACK_DIR / "pack.png"
     icon.save(path, "PNG")
     return path
@@ -275,15 +328,18 @@ def main() -> None:
     make_baits_preview(items)
     generate_ui()
     make_ui_preview()
-    generate_models(items)
-    report = validate_pack(items)
+    generate_gui()
+    make_gui_preview()
+    all_items = items + gui_items()
+    generate_models(all_items)
+    report = validate_pack(all_items)
     version = project_version()
     archive = zip_pack(version)
     print("PhoenixFish resource pack build report")
     for line in report:
         print("  -", line)
     print(f"  - archive: {archive.relative_to(REPO_ROOT)} ({archive.stat().st_size} bytes)")
-    print("  - previews: resourcepack/preview/{rods,fish,baits,minigame_ui}.png")
+    print("  - previews: resourcepack/preview/{rods,fish,baits,minigame_ui,gui}.png")
 
 
 if __name__ == "__main__":

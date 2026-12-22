@@ -373,6 +373,17 @@ public class AchievementManager {
                 lore.add(plugin.getMessageManager().getMessage(
                         isUnlocked ? "achievement_unlocked" : "achievement_locked", false));
                 meta.lore(lore);
+                int iconCmd = 50305; // locked medal
+                if (isUnlocked) {
+                    String tier = def.tier() == null ? "gold" : def.tier().toLowerCase(Locale.ROOT);
+                    iconCmd = switch (tier) {
+                        case "bronze" -> 50301;
+                        case "silver" -> 50302;
+                        case "diamond" -> 50304;
+                        default -> 50303;
+                    };
+                }
+                meta.setCustomModelData(iconCmd);
                 item.setItemMeta(meta);
             }
             inv.setItem(slot, item);

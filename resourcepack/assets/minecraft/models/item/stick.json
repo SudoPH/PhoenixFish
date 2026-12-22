@@ -15,6 +15,12 @@
         "custom_model_data": 41001
       },
       "model": "phoenixfish:item/enhanced_worm"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 50103
+      },
+      "model": "phoenixfish:item/gui_catalog_bait"
     }
   ]
 }

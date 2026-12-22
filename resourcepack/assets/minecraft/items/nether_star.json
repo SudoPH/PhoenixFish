@@ -13,6 +13,13 @@
           "type": "minecraft:model",
           "model": "phoenixfish:item/nether_star_bait"
         }
+      },
+      {
+        "threshold": 50001,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/gui_skill_points"
+        }
       }
     ]
   }

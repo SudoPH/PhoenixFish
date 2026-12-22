@@ -283,14 +283,21 @@ public class FishingListener implements Listener {
     private void consumeBait(Player player, ItemStack offHandItem, BaitManager.Bait bait) {
         if (bait == null) return;
 
-        // v1.9.1 — Lucky Bait skill check: chance to NOT consume the bait.
-        // Config-driven per-level chance (default 0.20 = 20% per level).
+        // Lucky Bait skill check: chance to NOT consume the bait.
+        // Uses diminishing returns (1 - (1 - perLevel)^level) and a hard cap
+        // so the chance can never reach 100% (previously 5 * 0.20 = 1.0 gave
+        // infinite bait at max level).
         if (plugin.isXpSystemEnabled()) {
             FishingData data = plugin.getCacheManager().getData(player.getUniqueId());
             if (data != null && data.getLuckyBait() > 0) {
                 double chancePerLevel = plugin.getConfig().getDouble(
                         "xp-system.skill-per-level.lucky-bait-chance-per-level", 0.20);
-                double chance = data.getLuckyBait() * chancePerLevel;
+                chancePerLevel = Math.max(0.0, Math.min(0.95, chancePerLevel));
+                double chance = 1.0 - Math.pow(1.0 - chancePerLevel, data.getLuckyBait());
+                double maxChance = plugin.getConfig().getDouble(
+                        "xp-system.skill-per-level.lucky-bait-max-chance", 0.90);
+                maxChance = Math.max(0.0, Math.min(1.0, maxChance));
+                chance = Math.min(chance, maxChance);
                 if (ThreadLocalRandom.current().nextDouble() < chance) {
                     player.sendActionBar(plugin.getMessageManager().getMessage("skills_bait_saved", false));
                     return;

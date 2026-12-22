@@ -1,0 +1,47 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/gold_ingot"
+    },
+    "entries": [
+      {
+        "threshold": 50104,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/gui_catalog_sell"
+        }
+      },
+      {
+        "threshold": 50301,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/gui_ach_bronze"
+        }
+      },
+      {
+        "threshold": 50302,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/gui_ach_silver"
+        }
+      },
+      {
+        "threshold": 50303,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/gui_ach_gold"
+        }
+      },
+      {
+        "threshold": 50304,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/gui_ach_diamond"
+        }
+      }
+    ]
+  }
+}

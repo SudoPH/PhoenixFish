@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/gold_ingot"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 50104
+      },
+      "model": "phoenixfish:item/gui_catalog_sell"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 50301
+      },
+      "model": "phoenixfish:item/gui_ach_bronze"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 50302
+      },
+      "model": "phoenixfish:item/gui_ach_silver"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 50303
+      },
+      "model": "phoenixfish:item/gui_ach_gold"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 50304
+      },
+      "model": "phoenixfish:item/gui_ach_diamond"
+    }
+  ]
+}

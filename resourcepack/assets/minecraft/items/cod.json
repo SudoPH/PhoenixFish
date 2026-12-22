@@ -132,6 +132,13 @@
           "type": "minecraft:model",
           "model": "phoenixfish:item/minnow_bait"
         }
+      },
+      {
+        "threshold": 50101,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/gui_catalog_fish"
+        }
       }
     ]
   }

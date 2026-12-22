@@ -202,7 +202,7 @@ public class ContractManager {
                     "<dark_gray>» <gold><bold>Daily Contracts</bold></gold> <dark_gray>«",
                     27, Material.GRAY_STAINED_GLASS_PANE, " ",
                     new int[]{10, 12, 14, 16, 22},
-                    Material.PAPER, Material.LIME_CONCRETE, Material.GREEN_STAINED_GLASS);
+                    Material.PAPER, Material.LIME_DYE, Material.GREEN_DYE);
         }
         String title = s.getString("title",
                 "<dark_gray>» <gold><bold>Daily Contracts</bold></gold> <dark_gray>«");
@@ -216,11 +216,11 @@ public class ContractManager {
         Material iconActive = parseMaterial(
                 s.getString("icons.active", "PAPER"), Material.PAPER);
         Material iconClaimable = parseMaterial(
-                s.getString("icons.completed-claimable", "LIME_CONCRETE"),
-                Material.LIME_CONCRETE);
+                s.getString("icons.completed-claimable", "LIME_DYE"),
+                Material.LIME_DYE);
         Material iconClaimed = parseMaterial(
-                s.getString("icons.completed-claimed", "GREEN_STAINED_GLASS"),
-                Material.GREEN_STAINED_GLASS);
+                s.getString("icons.completed-claimed", "GREEN_DYE"),
+                Material.GREEN_DYE);
         return new ContractGuiConfig(title, size, fillerMat, fillerName, slots,
                 iconActive, iconClaimable, iconClaimed);
     }
@@ -933,8 +933,14 @@ public class ContractManager {
             lore.add(miniMessage.deserialize("<dark_gray>✔ Reward already claimed"));
         }
 
-        if (c.iconCmd() != 0) {
-            meta.setCustomModelData(c.iconCmd());
+        // Resource-pack state icons (active / claimable / claimed) when the
+        // contract template has no explicit icon custom-model-data.
+        int stateCmd = c.iconCmd();
+        if (stateCmd == 0) {
+            stateCmd = claimed ? 50403 : (done ? 50402 : 50401);
+        }
+        if (stateCmd != 0) {
+            meta.setCustomModelData(stateCmd);
         }
 
         meta.lore(lore);

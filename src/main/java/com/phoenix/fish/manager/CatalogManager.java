@@ -78,13 +78,15 @@ public class CatalogManager {
                 miniMessage.deserialize(plugin.getMessageManager().getPlainMessage("catalog_main_menu_title")));
 
         mainMenu.setItem(11, createButton(Material.COD,
-                plugin.getMessageManager().getPlainMessage("catalog_button_fish"), "category", "fish"));
+                plugin.getMessageManager().getPlainMessage("catalog_button_fish"), "category", "fish", 50101));
+        // CMD 50102 also prevents PhoenixFish's ItemFixer from rewriting this
+        // FISHING_ROD button into the default rod ("Old Rod") when the GUI opens.
         mainMenu.setItem(13, createButton(Material.FISHING_ROD,
-                plugin.getMessageManager().getPlainMessage("catalog_button_rod"), "category", "rod"));
+                plugin.getMessageManager().getPlainMessage("catalog_button_rod"), "category", "rod", 50102));
         mainMenu.setItem(15, createButton(Material.STICK,
-                plugin.getMessageManager().getPlainMessage("catalog_button_bait"), "category", "bait"));
+                plugin.getMessageManager().getPlainMessage("catalog_button_bait"), "category", "bait", 50103));
         mainMenu.setItem(22, createButton(Material.GOLD_INGOT,
-                plugin.getMessageManager().getPlainMessage("catalog_button_sell"), "sell", "all"));
+                plugin.getMessageManager().getPlainMessage("catalog_button_sell"), "sell", "all", 50104));
     }
 
     public void openMainMenu(Player player) {
@@ -149,14 +151,14 @@ public class CatalogManager {
         if (page > 0) {
             pageInv.setItem(45, createButton(Material.ARROW,
                     plugin.getMessageManager().getPlainMessage("catalog_button_prev_page"),
-                    "page_" + category, String.valueOf(page - 1)));
+                    "page_" + category, String.valueOf(page - 1), 50105));
         }
-        pageInv.setItem(49, createButton(Material.BARRIER,
-                plugin.getMessageManager().getPlainMessage("catalog_button_back"), "main", "none"));
+        pageInv.setItem(49, createButton(Material.ARROW,
+                plugin.getMessageManager().getPlainMessage("catalog_button_back"), "main", "none", 50107));
         if (page < totalPages - 1) {
             pageInv.setItem(53, createButton(Material.ARROW,
                     plugin.getMessageManager().getPlainMessage("catalog_button_next_page"),
-                    "page_" + category, String.valueOf(page + 1)));
+                    "page_" + category, String.valueOf(page + 1), 50106));
         }
 
         player.openInventory(pageInv);
@@ -172,6 +174,7 @@ public class CatalogManager {
                     miniMessage.deserialize(plugin.getMessageManager().getPlainMessage("catalog_undiscovered_lore_1")),
                     miniMessage
                             .deserialize(plugin.getMessageManager().getPlainMessage("catalog_undiscovered_lore_2"))));
+            meta.setCustomModelData(50108);
             unknown.setItemMeta(meta);
         }
         this.undiscoveredItem = unknown;
@@ -219,12 +222,19 @@ public class CatalogManager {
     }
 
     private ItemStack createButton(Material mat, String name, String action, String value) {
+        return createButton(mat, name, action, value, 0);
+    }
+
+    private ItemStack createButton(Material mat, String name, String action, String value, int customModelData) {
         ItemStack item = new ItemStack(mat);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.displayName(miniMessage.deserialize(name));
             meta.getPersistentDataContainer().set(actionKey, PersistentDataType.STRING, action);
             meta.getPersistentDataContainer().set(valueKey, PersistentDataType.STRING, value);
+            if (customModelData > 0) {
+                meta.setCustomModelData(customModelData);
+            }
             item.setItemMeta(meta);
         }
         return item;

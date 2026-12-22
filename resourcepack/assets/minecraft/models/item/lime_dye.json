@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/lime_dye"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 50402
+      },
+      "model": "phoenixfish:item/gui_contract_claimable"
+    }
+  ]
+}

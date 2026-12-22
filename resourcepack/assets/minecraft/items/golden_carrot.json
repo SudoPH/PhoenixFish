@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/golden_carrot"
+    },
+    "entries": [
+      {
+        "threshold": 50005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/gui_skill_bait"
+        }
+      }
+    ]
+  }
+}

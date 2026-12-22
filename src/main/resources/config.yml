@@ -352,8 +352,11 @@ xp-system:
     master-hunter-luck-bonus: 0.02
     # Double Catch — her level başına ikinci balık şansı (FishRewardHelper).
     double-catch-chance-per-level: 0.10
-    # Lucky Bait — her level başına yem tüketmeme şansı (FishingListener).
+    # Lucky Bait — her level başına yem tüketmeme şansı (azalan verimli:
+    # şans = 1 - (1 - değer)^seviye; örn. 0.20 ile level 5 = ~%67, asla %100 olmaz).
     lucky-bait-chance-per-level: 0.20
+    # Lucky Bait üst sınırı (0.0 - 1.0). %100 koruma / sınırsız yem abuse'unu engeller.
+    lucky-bait-max-chance: 0.90
 
   # ─── v1.5.0 (F-4) — Skill re-spec ───
   # /pf respec komutu ile tüm skill'leri sıfırlayıp puanları geri alabilirsin.

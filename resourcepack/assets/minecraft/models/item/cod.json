@@ -111,6 +111,12 @@
         "custom_model_data": 40011
       },
       "model": "phoenixfish:item/minnow_bait"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 50101
+      },
+      "model": "phoenixfish:item/gui_catalog_fish"
     }
   ]
 }

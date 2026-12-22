@@ -156,6 +156,13 @@
             "type": "minecraft:model",
             "model": "phoenixfish:item/rod_enhanced_cosmic_rod"
           }
+        },
+        {
+          "threshold": 50102,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/gui_catalog_rod"
+          }
         }
       ]
     },
@@ -312,6 +319,13 @@
           "model": {
             "type": "minecraft:model",
             "model": "phoenixfish:item/rod_enhanced_cosmic_rod_cast"
+          }
+        },
+        {
+          "threshold": 50102,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/gui_catalog_rod"
           }
         }
       ]

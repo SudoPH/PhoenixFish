@@ -132,6 +132,12 @@
     },
     {
       "predicate": {
+        "custom_model_data": 50102
+      },
+      "model": "phoenixfish:item/gui_catalog_rod"
+    },
+    {
+      "predicate": {
         "cast": 1
       },
       "model": "minecraft:item/fishing_rod_cast"

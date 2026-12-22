@@ -71,8 +71,8 @@ settings:
     slots: [10, 12, 14, 16, 22]   # up to 5 contract slots (first N used)
     icons:
       active: PAPER                       # in-progress contract
-      completed-claimable: LIME_CONCRETE  # done, reward not yet claimed
-      completed-claimed: GREEN_STAINED_GLASS  # done, reward already claimed
+      completed-claimable: LIME_DYE  # done, reward not yet claimed
+      completed-claimed: GREEN_DYE  # done, reward already claimed
 
 # ────────────────────────────────────────────────────────────────
 #  Contract Templates

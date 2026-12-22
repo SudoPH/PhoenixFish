@@ -212,12 +212,12 @@ public class EconomyManager {
         Inventory inv = Bukkit.createInventory(new SellGUIHolder(), 54,
                 miniMessage.deserialize(plugin.getMessageManager().getPlainMessage("sell_gui_title")));
 
-        ItemStack confirmButton = createButton(Material.GOLD_BLOCK,
-                plugin.getMessageManager().getPlainMessage("sell_gui_confirm"), "sell_confirm");
+        ItemStack confirmButton = createButton(Material.EMERALD,
+                plugin.getMessageManager().getPlainMessage("sell_gui_confirm"), "sell_confirm", 50201);
         inv.setItem(49, confirmButton);
 
-        ItemStack cancelButton = createButton(Material.BARRIER,
-                plugin.getMessageManager().getPlainMessage("sell_gui_cancel"), "sell_cancel");
+        ItemStack cancelButton = createButton(Material.RED_DYE,
+                plugin.getMessageManager().getPlainMessage("sell_gui_cancel"), "sell_cancel", 50202);
         inv.setItem(45, cancelButton);
 
         player.openInventory(inv);
@@ -332,12 +332,15 @@ public class EconomyManager {
         applyMarketDecay(Map.of(fish.id(), amount));
     }
 
-    private ItemStack createButton(Material mat, String name, String action) {
+    private ItemStack createButton(Material mat, String name, String action, int customModelData) {
         ItemStack item = new ItemStack(mat);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.displayName(miniMessage.deserialize(name));
             meta.getPersistentDataContainer().set(guiActionKey, PersistentDataType.STRING, action);
+            if (customModelData > 0) {
+                meta.setCustomModelData(customModelData);
+            }
             item.setItemMeta(meta);
         }
         return item;

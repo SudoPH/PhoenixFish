@@ -238,6 +238,7 @@ public class SkillManager {
                 plugin.getMessageManager().getPlainMessage("skills_points_name")
                         .replace("%points%", String.valueOf(data.getSkillPoints())),
                 List.of(), "none", "none");
+        applyGuiModel(pointsItem, 50001);
         inv.setItem(4, pointsItem);
 
         // ── Legacy skills (slots 10/12/14/16) ──
@@ -266,7 +267,7 @@ public class SkillManager {
         if (isSkillEnabled("big")) {
             double perLevel = plugin.getConfig().getDouble(
                     "features.skill-big-catch.weight-bonus-per-level", 0.05);
-            inv.setItem(19, buildSkillItem(Material.ANVIL, "skills_name_big", "skills_big_desc",
+            inv.setItem(19, buildSkillItem(Material.HEART_OF_THE_SEA, "skills_name_big", "skills_big_desc",
                     data.getBigCatch(), "big", perLevel));
         }
         if (isSkillEnabled("lucky")) {
@@ -313,7 +314,29 @@ public class SkillManager {
         }
         lore.add(descLine);
 
-        return createItem(mat, name, lore, "upgrade", skillId);
+        ItemStack item = createItem(mat, name, lore, "upgrade", skillId);
+        int cmd = switch (skillId) {
+            case "fast" -> 50002;
+            case "hunter" -> 50003;
+            case "double" -> 50004;
+            case "bait" -> 50005;
+            case "big" -> 50006;
+            case "lucky" -> 50007;
+            case "stamina" -> 50008;
+            default -> 0;
+        };
+        applyGuiModel(item, cmd);
+        return item;
+    }
+
+    /** Applies the resource-pack GUI icon model data (CMD) to a GUI item. */
+    private void applyGuiModel(ItemStack item, int customModelData) {
+        if (item == null || customModelData <= 0) return;
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(customModelData);
+            item.setItemMeta(meta);
+        }
     }
 
     public void handleUpgrade(Player player, String skill) {

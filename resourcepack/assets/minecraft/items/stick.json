@@ -20,6 +20,13 @@
           "type": "minecraft:model",
           "model": "phoenixfish:item/enhanced_worm"
         }
+      },
+      {
+        "threshold": 50103,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/gui_catalog_bait"
+        }
       }
     ]
   }
