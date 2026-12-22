@@ -39,6 +39,7 @@ from gen_baits import generate_baits, make_baits_preview
 from gen_fish import generate_fish, make_fish_preview
 from gen_models import generate_models
 from gen_rods import generate_rods, make_rods_preview, render_rod
+from gen_ui import generate_ui, make_ui_preview
 
 # Pack format range:
 #   34 = 1.21 - 1.21.3   (legacy model overrides only)
@@ -244,6 +245,8 @@ def main() -> None:
     make_fish_preview(items)
     generate_baits(items)
     make_baits_preview(items)
+    generate_ui()
+    make_ui_preview()
     generate_models(items)
     report = validate_pack(items)
     version = project_version()
@@ -252,7 +255,7 @@ def main() -> None:
     for line in report:
         print("  -", line)
     print(f"  - archive: {archive.relative_to(REPO_ROOT)} ({archive.stat().st_size} bytes)")
-    print("  - previews: resourcepack/preview/rods.png, resourcepack/preview/fish.png, resourcepack/preview/baits.png")
+    print("  - previews: resourcepack/preview/{rods,fish,baits,minigame_ui}.png")
 
 
 if __name__ == "__main__":

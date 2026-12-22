@@ -1,0 +1,15 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "phoenixfish:font/minigame.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "🎣▰▱",
+        "🐠🐟🧵",
+        "▮·│"
+      ]
+    }
+  ]
+}

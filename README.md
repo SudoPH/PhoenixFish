@@ -622,7 +622,7 @@ On the first start PhoenixFish upgrades the database automatically (adding any n
 
 PhoenixFish ships with an optional pixel-art resource pack that gives its custom items their own textures. It is **not required** for the plugin to work, but without it all custom fish, rods and baits use the vanilla item textures of their base material.
 
-**Contents (v1.7.0):** 32x32 pixel-art textures for all 21 custom fishing rods (enhanced rods are animated), all 32 fish and all 28 baits (6 enhanced baits with a soft glow and sparkles). The pack is additive: it only overrides the vanilla base items used by the plugin (`fishing_rod` plus the material of each custom fish/bait) through `custom_model_data` and falls back to vanilla models for everything else.
+**Contents (v1.7.0):** 32x32 pixel-art textures for all 21 custom fishing rods (enhanced rods are animated), all 32 fish and all 28 baits (6 enhanced baits with a soft glow and sparkles), plus pixel-art glyphs for the fishing minigame action bar (the pack maps the action bar's existing characters to crisp icons, so the minigame works identically without the pack). The pack is additive: it only overrides the vanilla base items used by the plugin (`fishing_rod` plus the material of each custom fish/bait) through `custom_model_data` and falls back to vanilla models for everything else.
 
 **Installation**
 1. Download `PhoenixFish-ResourcePack-1.7.0.zip` from the [latest release](https://github.com/SudoPH/PhoenixFish/releases/latest) assets (or build it yourself: `python3 tools/resourcepack/build.py`).
@@ -638,7 +638,7 @@ PhoenixFish ships with an optional pixel-art resource pack that gives its custom
 
 **Compatibility:** Minecraft 1.21 – 1.21.3 uses the legacy item overrides (`models/item`), while 1.21.4+ and 26.x use the item model definitions (`items/`). Both file sets are included in the same zip from the same textures.
 
-See [`resourcepack/README.md`](resourcepack/README.md) for the folder layout, generation tools and preview images (`resourcepack/preview/rods.png`, `resourcepack/preview/fish.png`, `resourcepack/preview/baits.png`).
+See [`resourcepack/README.md`](resourcepack/README.md) for the folder layout, generation tools and preview images (`resourcepack/preview/rods.png`, `resourcepack/preview/fish.png`, `resourcepack/preview/baits.png`, `resourcepack/preview/minigame_ui.png`).
 
 <br>
 
