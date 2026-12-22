@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/tropical_fish"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 10011
+      },
+      "model": "phoenixfish:item/clownfish"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10025
+      },
+      "model": "phoenixfish:item/anglerfish"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10031
+      },
+      "model": "phoenixfish:item/abyssal_dragonfish"
+    }
+  ]
+}

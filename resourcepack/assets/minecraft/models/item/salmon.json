@@ -1,0 +1,68 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/salmon"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 10002
+      },
+      "model": "phoenixfish:item/grouper"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10004
+      },
+      "model": "phoenixfish:item/golden_fish"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10006
+      },
+      "model": "phoenixfish:item/sardine"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10008
+      },
+      "model": "phoenixfish:item/bluefish"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10016
+      },
+      "model": "phoenixfish:item/wild_salmon"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10019
+      },
+      "model": "phoenixfish:item/eel"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10021
+      },
+      "model": "phoenixfish:item/pike"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10022
+      },
+      "model": "phoenixfish:item/catfish"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10026
+      },
+      "model": "phoenixfish:item/sailfish"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10027
+      },
+      "model": "phoenixfish:item/electric_eel"
+    }
+  ]
+}

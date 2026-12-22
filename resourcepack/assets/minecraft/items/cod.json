@@ -1,0 +1,131 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/cod"
+    },
+    "entries": [
+      {
+        "threshold": 10001,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/sea_bass"
+        }
+      },
+      {
+        "threshold": 10003,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/shark"
+        }
+      },
+      {
+        "threshold": 10005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/anchovy"
+        }
+      },
+      {
+        "threshold": 10007,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/bonito"
+        }
+      },
+      {
+        "threshold": 10009,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/sea_god"
+        }
+      },
+      {
+        "threshold": 10012,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/manta_ray"
+        }
+      },
+      {
+        "threshold": 10014,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/leviathan"
+        }
+      },
+      {
+        "threshold": 10015,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/void_whale"
+        }
+      },
+      {
+        "threshold": 10017,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/mackerel"
+        }
+      },
+      {
+        "threshold": 10018,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/herring"
+        }
+      },
+      {
+        "threshold": 10020,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/tuna"
+        }
+      },
+      {
+        "threshold": 10023,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/swordfish"
+        }
+      },
+      {
+        "threshold": 10024,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/barracuda"
+        }
+      },
+      {
+        "threshold": 10028,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/giant_tuna"
+        }
+      },
+      {
+        "threshold": 10029,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/deep_sea_serpent"
+        }
+      },
+      {
+        "threshold": 10030,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/ancient_shark"
+        }
+      },
+      {
+        "threshold": 10032,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/world_eater"
+        }
+      }
+    ]
+  }
+}

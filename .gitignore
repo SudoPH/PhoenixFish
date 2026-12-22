@@ -23,3 +23,7 @@ Thumbs.db
 
 # Local, machine-specific notes
 .notes/
+
+# Python caches
+__pycache__/
+*.pyc

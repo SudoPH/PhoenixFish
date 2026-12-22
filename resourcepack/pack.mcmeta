@@ -1,0 +1,18 @@
+{
+  "pack": {
+    "description": "\u00a7bPhoenixFish \u00a77- custom rods, baits & fish pixel art",
+    "pack_format": 46,
+    "supported_formats": [
+      34,
+      64
+    ],
+    "min_format": [
+      34,
+      0
+    ],
+    "max_format": [
+      97,
+      1
+    ]
+  }
+}

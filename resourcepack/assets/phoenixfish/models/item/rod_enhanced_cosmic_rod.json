@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld_rod",
+  "textures": {
+    "layer0": "phoenixfish:item/rod_enhanced_cosmic_rod"
+  }
+}

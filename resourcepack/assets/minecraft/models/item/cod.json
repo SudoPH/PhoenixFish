@@ -1,0 +1,110 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/cod"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 10001
+      },
+      "model": "phoenixfish:item/sea_bass"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10003
+      },
+      "model": "phoenixfish:item/shark"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10005
+      },
+      "model": "phoenixfish:item/anchovy"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10007
+      },
+      "model": "phoenixfish:item/bonito"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10009
+      },
+      "model": "phoenixfish:item/sea_god"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10012
+      },
+      "model": "phoenixfish:item/manta_ray"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10014
+      },
+      "model": "phoenixfish:item/leviathan"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10015
+      },
+      "model": "phoenixfish:item/void_whale"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10017
+      },
+      "model": "phoenixfish:item/mackerel"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10018
+      },
+      "model": "phoenixfish:item/herring"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10020
+      },
+      "model": "phoenixfish:item/tuna"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10023
+      },
+      "model": "phoenixfish:item/swordfish"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10024
+      },
+      "model": "phoenixfish:item/barracuda"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10028
+      },
+      "model": "phoenixfish:item/giant_tuna"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10029
+      },
+      "model": "phoenixfish:item/deep_sea_serpent"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10030
+      },
+      "model": "phoenixfish:item/ancient_shark"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10032
+      },
+      "model": "phoenixfish:item/world_eater"
+    }
+  ]
+}

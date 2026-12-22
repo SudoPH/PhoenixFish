@@ -1,0 +1,140 @@
+{
+  "parent": "minecraft:item/handheld_rod",
+  "textures": {
+    "layer0": "minecraft:item/fishing_rod"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 20001
+      },
+      "model": "phoenixfish:item/rod_hardwood_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20002
+      },
+      "model": "phoenixfish:item/rod_iron_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20003
+      },
+      "model": "phoenixfish:item/rod_gold_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20004
+      },
+      "model": "phoenixfish:item/rod_diamond_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20005
+      },
+      "model": "phoenixfish:item/rod_netherite_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20006
+      },
+      "model": "phoenixfish:item/rod_ocean_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20007
+      },
+      "model": "phoenixfish:item/rod_legendary_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20008
+      },
+      "model": "phoenixfish:item/rod_cosmic_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20009
+      },
+      "model": "phoenixfish:item/rod_copper_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20010
+      },
+      "model": "phoenixfish:item/rod_quartz_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20011
+      },
+      "model": "phoenixfish:item/rod_amethyst_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20012
+      },
+      "model": "phoenixfish:item/rod_coral_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20013
+      },
+      "model": "phoenixfish:item/rod_echo_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21001
+      },
+      "model": "phoenixfish:item/rod_enhanced_hardwood_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21002
+      },
+      "model": "phoenixfish:item/rod_enhanced_iron_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21003
+      },
+      "model": "phoenixfish:item/rod_enhanced_gold_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21004
+      },
+      "model": "phoenixfish:item/rod_enhanced_diamond_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21005
+      },
+      "model": "phoenixfish:item/rod_enhanced_netherite_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21006
+      },
+      "model": "phoenixfish:item/rod_enhanced_ocean_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21007
+      },
+      "model": "phoenixfish:item/rod_enhanced_legendary_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21008
+      },
+      "model": "phoenixfish:item/rod_enhanced_cosmic_rod"
+    },
+    {
+      "predicate": {
+        "cast": 1
+      },
+      "model": "minecraft:item/fishing_rod_cast"
+    }
+  ]
+}

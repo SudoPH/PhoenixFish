@@ -1,0 +1,82 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/salmon"
+    },
+    "entries": [
+      {
+        "threshold": 10002,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/grouper"
+        }
+      },
+      {
+        "threshold": 10004,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/golden_fish"
+        }
+      },
+      {
+        "threshold": 10006,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/sardine"
+        }
+      },
+      {
+        "threshold": 10008,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/bluefish"
+        }
+      },
+      {
+        "threshold": 10016,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/wild_salmon"
+        }
+      },
+      {
+        "threshold": 10019,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/eel"
+        }
+      },
+      {
+        "threshold": 10021,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/pike"
+        }
+      },
+      {
+        "threshold": 10022,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/catfish"
+        }
+      },
+      {
+        "threshold": 10026,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/sailfish"
+        }
+      },
+      {
+        "threshold": 10027,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/electric_eel"
+        }
+      }
+    ]
+  }
+}

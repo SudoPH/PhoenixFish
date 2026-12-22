@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/ink_sac"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 10013
+      },
+      "model": "phoenixfish:item/kraken"
+    }
+  ]
+}

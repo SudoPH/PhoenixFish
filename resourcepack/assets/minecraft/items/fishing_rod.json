@@ -1,0 +1,320 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:fishing_rod/cast",
+    "on_false": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:custom_model_data",
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "minecraft:item/fishing_rod"
+      },
+      "entries": [
+        {
+          "threshold": 20001,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_hardwood_rod"
+          }
+        },
+        {
+          "threshold": 20002,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_iron_rod"
+          }
+        },
+        {
+          "threshold": 20003,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_gold_rod"
+          }
+        },
+        {
+          "threshold": 20004,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_diamond_rod"
+          }
+        },
+        {
+          "threshold": 20005,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_netherite_rod"
+          }
+        },
+        {
+          "threshold": 20006,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_ocean_rod"
+          }
+        },
+        {
+          "threshold": 20007,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_legendary_rod"
+          }
+        },
+        {
+          "threshold": 20008,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_cosmic_rod"
+          }
+        },
+        {
+          "threshold": 20009,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_copper_rod"
+          }
+        },
+        {
+          "threshold": 20010,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_quartz_rod"
+          }
+        },
+        {
+          "threshold": 20011,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_amethyst_rod"
+          }
+        },
+        {
+          "threshold": 20012,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_coral_rod"
+          }
+        },
+        {
+          "threshold": 20013,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_echo_rod"
+          }
+        },
+        {
+          "threshold": 21001,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_hardwood_rod"
+          }
+        },
+        {
+          "threshold": 21002,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_iron_rod"
+          }
+        },
+        {
+          "threshold": 21003,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_gold_rod"
+          }
+        },
+        {
+          "threshold": 21004,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_diamond_rod"
+          }
+        },
+        {
+          "threshold": 21005,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_netherite_rod"
+          }
+        },
+        {
+          "threshold": 21006,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_ocean_rod"
+          }
+        },
+        {
+          "threshold": 21007,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_legendary_rod"
+          }
+        },
+        {
+          "threshold": 21008,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_cosmic_rod"
+          }
+        }
+      ]
+    },
+    "on_true": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:custom_model_data",
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "minecraft:item/fishing_rod_cast"
+      },
+      "entries": [
+        {
+          "threshold": 20001,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_hardwood_rod_cast"
+          }
+        },
+        {
+          "threshold": 20002,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_iron_rod_cast"
+          }
+        },
+        {
+          "threshold": 20003,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_gold_rod_cast"
+          }
+        },
+        {
+          "threshold": 20004,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_diamond_rod_cast"
+          }
+        },
+        {
+          "threshold": 20005,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_netherite_rod_cast"
+          }
+        },
+        {
+          "threshold": 20006,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_ocean_rod_cast"
+          }
+        },
+        {
+          "threshold": 20007,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_legendary_rod_cast"
+          }
+        },
+        {
+          "threshold": 20008,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_cosmic_rod_cast"
+          }
+        },
+        {
+          "threshold": 20009,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_copper_rod_cast"
+          }
+        },
+        {
+          "threshold": 20010,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_quartz_rod_cast"
+          }
+        },
+        {
+          "threshold": 20011,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_amethyst_rod_cast"
+          }
+        },
+        {
+          "threshold": 20012,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_coral_rod_cast"
+          }
+        },
+        {
+          "threshold": 20013,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_echo_rod_cast"
+          }
+        },
+        {
+          "threshold": 21001,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_hardwood_rod_cast"
+          }
+        },
+        {
+          "threshold": 21002,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_iron_rod_cast"
+          }
+        },
+        {
+          "threshold": 21003,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_gold_rod_cast"
+          }
+        },
+        {
+          "threshold": 21004,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_diamond_rod_cast"
+          }
+        },
+        {
+          "threshold": 21005,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_netherite_rod_cast"
+          }
+        },
+        {
+          "threshold": 21006,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_ocean_rod_cast"
+          }
+        },
+        {
+          "threshold": 21007,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_legendary_rod_cast"
+          }
+        },
+        {
+          "threshold": 21008,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixfish:item/rod_enhanced_cosmic_rod_cast"
+          }
+        }
+      ]
+    }
+  }
+}
