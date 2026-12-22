@@ -12,7 +12,7 @@ A highly customizable, performance-focused fishing plugin for **Paper** and **Pu
 [![Downloads](https://img.shields.io/github/downloads/SudoPH/PhoenixFish/total?style=for-the-badge&color=22C55E&label=Downloads)](https://github.com/SudoPH/PhoenixFish/releases)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg?style=for-the-badge)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
 
-![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20--%2026.1.3-62B47A?style=flat-square)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20--%2026.3-62B47A?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-21%2B-ED8B00?style=flat-square)
 ![Platform](https://img.shields.io/badge/Paper%20%7C%20Purpur-supported-0EA5E9?style=flat-square)
 ![Status](https://img.shields.io/badge/Status-In%20Development-EAB308?style=flat-square)
@@ -407,7 +407,7 @@ Open the achievements menu with `/phoenixfish achievements`.
 PhoenixFish has its own **built-in economy**. Money earned from selling fish is stored as an internal balance in the plugin's database, together with the rest of the player's data.
 
 > [!IMPORTANT]
-> PhoenixFish does **not** support Vault or other economy plugins. The balance can be shown in other plugins through [PlaceholderAPI](#-placeholderapi) (`%phoenixfish_balance%`).
+> PhoenixFish does **not** support Vault or other economy plugins. Internal balances are available to add-ons through the `PhoenixFishAPI` (`getBalance`, `depositPlayer`, `withdrawPlayer`).
 
 | Command | Description |
 |:--|:--|
@@ -484,16 +484,28 @@ Use these placeholders in scoreboards, holograms, Skript and any other plugin th
 |:--|:--|
 | `%phoenixfish_level%` | Fishing level |
 | `%phoenixfish_xp%` | Current XP |
-| `%phoenixfish_xp_needed%` | XP needed for the next level |
-| `%phoenixfish_balance%` | Balance of the built-in economy |
+| `%phoenixfish_xp_required%` | XP needed for the next level |
+| `%phoenixfish_xp_progress_percent%` | Progress toward the next level (%) |
+| `%phoenixfish_total_xp%` | Total earned XP |
+| `%phoenixfish_skillpoints%` | Unspent skill points |
+| `%phoenixfish_crafting_level%` | Crafting level |
+| `%phoenixfish_crafting_xp%` | Crafting XP |
+| `%phoenixfish_skill_fast%`, `hunter`, `double`, `bait`, `big`, `lucky`, `stamina` | Level of the matching skill |
+| `%phoenixfish_discovered_count%` | Discovered species |
+| `%phoenixfish_total_fish_count%` | Total species in the catalog |
+| `%phoenixfish_discovered_percent%` | Catalog completion (%) |
 | `%phoenixfish_total_catches%` | Total catches |
-| `%phoenixfish_discovered%` | Discovered species |
-| `%phoenixfish_discovered_total%` | Total species in the catalog |
-| `%phoenixfish_biggest_weight%` | Heaviest fish caught |
+| `%phoenixfish_biggest_fish%` | Heaviest fish caught |
+| `%phoenixfish_biggest_weight%` | Weight of the heaviest fish |
+| `%phoenixfish_rarest_fish%` | Rarest fish caught |
+| `%phoenixfish_current_streak%` | Current catch streak |
+| `%phoenixfish_best_streak%` | Best catch streak |
 | `%phoenixfish_mutation_count%` | Mutated fish caught |
-| `%phoenixfish_skill_<skill>%` | Level of a skill |
-| `%phoenixfish_skill_points%` | Unspent skill points |
-| `%phoenixfish_season%` | Current season |
+| `%phoenixfish_total_earnings%` | Total earnings |
+| `%phoenixfish_mode%` | `custom` or `vanilla` |
+| `%phoenixfish_pb_<fish_id>%` | Personal best weight for a fish |
+| `%phoenixfish_sr_<fish_id>%` | Server record weight for a fish |
+| `%phoenixfish_tournament_<active\|score\|leader\|leader_score\|time_left>%` | Tournament status and stats |
 
 </details>
 
@@ -592,7 +604,7 @@ Database and record operations are designed to minimize blocking on the main ser
 | 1.21.x | Java 21 |
 | 26.1 and newer | Java 25 |
 
-PhoenixFish itself is built for Java 21 and runs on newer versions. A **Paper** or **Purpur** server on **Minecraft 1.21 – 26.1.3** is required.
+PhoenixFish itself is built for Java 21 and runs on newer versions. A **Paper** or **Purpur** server on **Minecraft 1.21 – 26.3** is required (tested on Paper 26.1.2 and 26.3).
 
 ### Steps
 
@@ -814,6 +826,7 @@ PhoenixFish translates **everything players read**: chat messages and menus, and
 |:--:|:--|
 | `en` | 🇬🇧 English |
 | `tr` | 🇹🇷 Turkish |
+| `zh_cn` | 🇨🇳 Simplified Chinese |
 
 Each language is a folder in `plugins/PhoenixFish/lang/` with 7 files:
 
@@ -828,7 +841,7 @@ plugins/PhoenixFish/lang/
 │   ├── achievements.yml   # Achievement titles and lore
 │   └── skills.yml         # Skill names and descriptions
 ├── tr/
-└── en/
+└── zh_cn/
 ```
 
 **Missing keys fall back to English**, so a partial translation never shows broken text.
@@ -870,13 +883,39 @@ See all versions on the [Releases](https://github.com/SudoPH/PhoenixFish/release
 
 ### PhoenixCraft
 
-**PhoenixCraft** is a planned add-on that provides custom crafting recipes for PhoenixFish fishing rods and bait. It has not been released yet and is **not required** for the core fishing features. Until it is released, rods and bait can be given with `/phoenixfish giverod` and `/phoenixfish givebait`.
+**PhoenixCraft** is a released companion add-on (v1.2.0, compatible with PhoenixFish 1.7.x) that provides a categorized crafting GUI for PhoenixFish rods and bait, with crafting levels, search/filter/sort, favorites, batch preview, a crafting queue, co-op crafting and localization. It is **not required** for the core fishing features — without it, rods and bait can be given with `/phoenixfish giverod` and `/phoenixfish givebait`.
+
+See the [PhoenixCraft releases](https://github.com/SudoPH/PhoenixCraft/releases/latest).
 
 <br>
 
 ## 🧭 Development Status
 
 PhoenixFish is in **active development** and continuously receives new features, balancing improvements, optimizations, integrations and bug fixes. For the latest changes, see the [GitHub Releases](https://github.com/SudoPH/PhoenixFish/releases).
+
+### 🗺️ Roadmap
+
+Plans are indicative and may change based on feedback and testing.
+
+**1.7.2 — Maintenance & API polish**
+- [ ] Harden `ItemFixer` so foreign `FISHING_ROD` GUI items are never rewritten to a default rod (PDC/holder-aware item fixing)
+- [ ] Expand PlaceholderAPI: season rank, collection completion, active contract, market multiplier
+- [ ] New API events and methods: minigame start/end, skill upgrade, contract completion, season end
+- [ ] Add automated tests for core formulas and config parsing
+
+**1.8.0 — Player experience**
+- [ ] **Fishing Journal (`/pf journal`)**: personal stats per species, heaviest catch, mutations, first-caught dates, collection completion percentage and rewards
+- [ ] **Live Market GUI + sales history**: current dynamic price multiplier, trending fish and recent sales; bulk-sell confirmation preview
+- [ ] **Chum**: use chum in water to give nearby players a temporary rare-fish/mutation bonus
+- [ ] **Scheduled world events**: 10–15 minute global events such as "Fishing Frenzy" and "Shiny Migration" with broadcasts and rewards
+
+**1.9.0 — Endgame**
+- [ ] **Mythic / boss fish minigame**: long multi-phase minigame with boss bar, extra phases, co-op support and unique rewards
+
+**Future ideas**
+- New skills: **Treasure Hunter** (rare loot chance), **Weather Affinity** (rain/thunder bonus), **Steady Hands** (tension reduction)
+- New achievements and contracts: contract streaks, total weight, collection completion, season participation
+- Additional default content: legendary/mythic fish, rods and baits
 
 <br>
 
