@@ -618,6 +618,30 @@ On the first start PhoenixFish upgrades the database automatically (adding any n
 
 <br>
 
+### Resource Pack (optional)
+
+PhoenixFish ships with an optional pixel-art resource pack that gives its custom items their own textures. It is **not required** for the plugin to work, but without it all custom fish, rods and baits use the vanilla item textures of their base material.
+
+**Contents (v1.7.0):** 32x32 pixel-art textures for all 21 custom fishing rods (enhanced rods are animated) and all 32 fish. Bait textures are not included yet. The pack is additive: it only overrides the base items used by the plugin (`fishing_rod`, `cod`, `salmon`, `tropical_fish`, `pufferfish`, `ink_sac`) through `custom_model_data` and falls back to vanilla models for everything else.
+
+**Installation**
+1. Download `PhoenixFish-ResourcePack-1.7.0.zip` from the [latest release](https://github.com/SudoPH/PhoenixFish/releases/latest) assets (or build it yourself: `python3 tools/resourcepack/build.py`).
+2. Host the zip at a **direct download URL** (your web server, object storage, or a resource-pack host such as Dropbox/Cloudflare R2). GitHub's release page link is an HTML page, not a direct file, so link to the asset file itself or upload the zip to your own host.
+3. Add the URL and SHA-1 to `server.properties`:
+   ```properties
+   resource-pack=https://example.com/PhoenixFish-ResourcePack-1.7.0.zip
+   resource-pack-sha1=<sha1 of the zip>
+   resource-pack-prompt={"text":"Install the PhoenixFish resource pack to see custom fish and rods","color":"aqua"}
+   ```
+   You can get the SHA-1 with `sha1sum PhoenixFish-ResourcePack-1.7.0.zip` (Linux/macOS) or `certutil -hashfile PhoenixFish-ResourcePack-1.7.0.zip SHA1` (Windows). Alternatively, use a resource-pack plugin (for example ForcePack or ResourcePackManager) to serve the zip.
+4. Restart the server. Players will be prompted to accept the pack when they join.
+
+**Compatibility:** Minecraft 1.21 – 1.21.3 uses the legacy item overrides (`models/item`), while 1.21.4+ and 26.x use the item model definitions (`items/`). Both file sets are included in the same zip from the same textures.
+
+See [`resourcepack/README.md`](resourcepack/README.md) for the folder layout, generation tools and preview images (`resourcepack/preview/rods.png`, `resourcepack/preview/fish.png`).
+
+<br>
+
 ## 🎮 Getting Started
 
 | Step | What to do |
@@ -829,6 +853,7 @@ plugins/PhoenixFish/lang/
 
 | Version | Highlights |
 |:--|:--|
+| [**v1.7.0**](https://github.com/SudoPH/PhoenixFish/releases/tag/1.7.0) | Lore & localization overhaul, optional resource pack (animated rods + 32 fish textures) and a broad bug-fix pass. |
 | [**v1.2.3**](https://github.com/SudoPH/PhoenixFish/releases/tag/1.2.3) | 🔴 **Urgent security fix.** Fixed a Fishing Catalog exploit that let players take items out of the menu. Updating is strongly recommended. |
 | [**v1.2.2**](https://github.com/SudoPH/PhoenixFish/releases/tag/1.2.2) | Per-player fishing mode toggle, plus fixes for selling prices, rarity balance, MySQL support and a bug that could overwrite player data after a failed database read. |
 | [**v1.2.0**](https://github.com/SudoPH/PhoenixFish/releases/tag/v1.2.0) | Skill tree, weather and biome fishing, levels, fish weights, records, selling and tournaments. |
