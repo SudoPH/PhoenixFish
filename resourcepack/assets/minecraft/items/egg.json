@@ -1,0 +1,26 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/egg"
+    },
+    "entries": [
+      {
+        "threshold": 40008,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/golden_roe"
+        }
+      },
+      {
+        "threshold": 41005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/enhanced_golden_roe"
+        }
+      }
+    ]
+  }
+}

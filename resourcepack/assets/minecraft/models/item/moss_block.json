@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/moss_block"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 40014
+      },
+      "model": "phoenixfish:item/moss_bait"
+    }
+  ]
+}

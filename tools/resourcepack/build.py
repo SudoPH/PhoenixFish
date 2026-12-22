@@ -35,6 +35,7 @@ from common import (
     unique_by_material,
     write_json,
 )
+from gen_baits import generate_baits, make_baits_preview
 from gen_fish import generate_fish, make_fish_preview
 from gen_models import generate_models
 from gen_rods import generate_rods, make_rods_preview, render_rod
@@ -241,6 +242,8 @@ def main() -> None:
     make_rods_preview(items)
     generate_fish(items)
     make_fish_preview(items)
+    generate_baits(items)
+    make_baits_preview(items)
     generate_models(items)
     report = validate_pack(items)
     version = project_version()
@@ -249,7 +252,7 @@ def main() -> None:
     for line in report:
         print("  -", line)
     print(f"  - archive: {archive.relative_to(REPO_ROOT)} ({archive.stat().st_size} bytes)")
-    print("  - previews: resourcepack/preview/rods.png, resourcepack/preview/fish.png")
+    print("  - previews: resourcepack/preview/rods.png, resourcepack/preview/fish.png, resourcepack/preview/baits.png")
 
 
 if __name__ == "__main__":

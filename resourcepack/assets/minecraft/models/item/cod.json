@@ -105,6 +105,12 @@
         "custom_model_data": 10032
       },
       "model": "phoenixfish:item/world_eater"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 40011
+      },
+      "model": "phoenixfish:item/minnow_bait"
     }
   ]
 }

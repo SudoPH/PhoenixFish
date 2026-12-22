@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/nether_star"
+    },
+    "entries": [
+      {
+        "threshold": 40022,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/nether_star_bait"
+        }
+      }
+    ]
+  }
+}

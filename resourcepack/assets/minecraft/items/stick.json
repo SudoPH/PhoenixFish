@@ -1,0 +1,26 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/stick"
+    },
+    "entries": [
+      {
+        "threshold": 40001,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/worm"
+        }
+      },
+      {
+        "threshold": 41001,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/enhanced_worm"
+        }
+      }
+    ]
+  }
+}

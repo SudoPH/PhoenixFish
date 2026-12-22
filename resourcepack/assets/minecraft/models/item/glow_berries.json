@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/glow_berries"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 40015
+      },
+      "model": "phoenixfish:item/glow_berry_bait"
+    }
+  ]
+}

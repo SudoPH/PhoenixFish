@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/honeycomb"
+    },
+    "entries": [
+      {
+        "threshold": 40004,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/enchanted_dough"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/prismarine_crystals"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 40007
+      },
+      "model": "phoenixfish:item/ocean_essence"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 41004
+      },
+      "model": "phoenixfish:item/enhanced_ocean_essence"
+    }
+  ]
+}

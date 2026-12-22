@@ -125,6 +125,13 @@
           "type": "minecraft:model",
           "model": "phoenixfish:item/world_eater"
         }
+      },
+      {
+        "threshold": 40011,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/minnow_bait"
+        }
       }
     ]
   }

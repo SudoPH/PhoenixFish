@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/ender_pearl"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 40017
+      },
+      "model": "phoenixfish:item/ender_bait"
+    }
+  ]
+}

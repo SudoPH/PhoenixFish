@@ -1,0 +1,26 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/rotten_flesh"
+    },
+    "entries": [
+      {
+        "threshold": 40005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/bloodied_flesh"
+        }
+      },
+      {
+        "threshold": 41003,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixfish:item/enhanced_bloodied_flesh"
+        }
+      }
+    ]
+  }
+}

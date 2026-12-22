@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/egg"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 40008
+      },
+      "model": "phoenixfish:item/golden_roe"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 41005
+      },
+      "model": "phoenixfish:item/enhanced_golden_roe"
+    }
+  ]
+}

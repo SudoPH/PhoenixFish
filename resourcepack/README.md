@@ -8,10 +8,10 @@ Pixel-art resource pack that gives PhoenixFish custom items (rods, baits, fish) 
 |------|--------|-------|--------|
 | 1 | Fishing rods (`CMD 20001-20013`, `21001-21008`) | 21 (+21 cast) | Done |
 | 2 | Fish (`CMD 10001-10032`) | 32 | Done |
-| 3 | Baits (`CMD 40001-40022`, `41001-41006`) | 28 | Next |
+| 3 | Baits (`CMD 40001-40022`, `41001-41006`) | 28 | Done |
 | 4 | Optional: GUI/minigame art | - | Planned |
 
-Previews: `resourcepack/preview/rods.png`, `resourcepack/preview/fish.png`.
+All **102 item sprites** (21 rods, 32 fish, 28 baits) are generated from the plugin's YAML configs (`CMD` values read from `rods.yml`, `fish.yml`, `baits.yml`). Previews: `resourcepack/preview/rods.png`, `resourcepack/preview/fish.png`, `resourcepack/preview/baits.png`.
 
 ## Install
 
@@ -50,4 +50,5 @@ tools/resourcepack/
 - All 21 custom rods are animated (8-frame seamless loops, vertical strips + `.png.mcmeta`): each tier has its own core animation (pulse, wave, twinwave, shimmer, rainbow, ember, flow, ripple, starfield).
 - Enhanced variants (`enhanced_*`) reuse the tier animation with a white-hot core, faster playback, smoother twinkle sparkles, a star glint and a breathing semi-transparent aura.
 - Fish are 32 static 32x32 sprites facing left (vanilla item convention) with tinted 1px outlines and a few special silhouettes (pufferfish, manta ray, kraken, serpents, void whale, world eater).
+- Baits are 28 centered item sprites (22 base + 6 enhanced variants). Enhanced baits reuse the base art with brighter accents, a soft semi-transparent glow halo and sparkles.
 - All IDs, materials and CMD values come from the plugin YAML configs - never hardcode new values in the generator.

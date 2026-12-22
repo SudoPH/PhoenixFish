@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/cobweb"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 40006
+      },
+      "model": "phoenixfish:item/spider_silk"
+    }
+  ]
+}
