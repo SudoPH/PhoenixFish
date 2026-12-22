@@ -112,6 +112,7 @@ class Canvas:
         points: Sequence[tuple[float, float]],
         layers: Sequence[str],
         spacing: float = 0.88,
+        mapper=None,
     ) -> list[list[tuple[int, int]]]:
         """Draw a thick polyline, shading across its width with `layers`.
 
@@ -136,6 +137,8 @@ class Canvas:
                     offset = (i - (n - 1) / 2.0) * spacing
                     x = int(round(px + nx * offset))
                     y = int(round(py + ny * offset))
+                    if mapper is not None:
+                        x, y = mapper(x, y)
                     self.put(x, y, layers[i])
                     if 0 <= x < self.size and 0 <= y < self.size:
                         written[i].add((x, y))

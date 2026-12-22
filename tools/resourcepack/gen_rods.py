@@ -191,13 +191,27 @@ TIER_ANIMATIONS: dict[str, tuple[str, int]] = {
 
 def build_canvas(enhanced: bool, cast: bool) -> Canvas:
     canvas = Canvas(TEXTURE_SIZE)
-    put = canvas.put
-    get = canvas.get
+
+    # The designs below are authored on a 32x32 grid spanning the full canvas.
+    # Instead of raster-shrinking afterwards with PIL (which drops 1px features
+    # like the fishing line on some tiers), map every coordinate at draw time
+    # into a centered 26x26 box (3px transparent margin, same 81% coverage as
+    # vanilla items and our previous normalized look).
+    def mapper(x: int, y: int) -> tuple[int, int]:
+        return 3 + (x * 26) // 32, 3 + (y * 26) // 32
+
+    def put(x: int, y: int, key: str) -> None:
+        mx, my = mapper(x, y)
+        canvas.put(mx, my, key)
+
+    def get(x: int, y: int) -> str:
+        mx, my = mapper(x, y)
+        return canvas.get(mx, my)
 
     # --- curved shaft with a glowing core line (core painted as 'C'; animated
     #     segment keys are assigned after all decorations are drawn)
     shaft = [(10, 20), (13, 16), (17, 12), (21, 9), (25, 6), (28, 4)]
-    written = canvas.stroke(shaft, ("H", "h", "C", "S", "O"))
+    written = canvas.stroke(shaft, ("H", "h", "C", "S", "O"), mapper=mapper)
     core_cells = written[2]
 
     # rune breaks in the core every few pixels
@@ -234,7 +248,7 @@ def build_canvas(enhanced: bool, cast: bool) -> Canvas:
 
     # --- wrapped grip
     handle = [(5, 26), (7, 24), (9, 22)]
-    canvas.stroke(handle, ("Z", "Z", "Y", "Y", "X", "X", "Q", "O"))
+    canvas.stroke(handle, ("Z", "Z", "Y", "Y", "X", "X", "Q", "O"), mapper=mapper)
     # accent binding ring (cross-section pixels of the grip)
     for y in range(20, 29):
         for x in range(0, 14):
@@ -304,15 +318,16 @@ def build_canvas(enhanced: bool, cast: bool) -> Canvas:
         canvas.add_aura("G")
 
     # --- assign seamless animation segment keys along the remaining shaft core
+    # (core_cells are already mapped canvas coordinates)
     ordered = sorted((x - y, x, y) for x, y in core_cells)
     lo = ordered[0][0]
     hi = ordered[-1][0]
     span = max(1, hi - lo)
     for tval, x, y in ordered:
-        if get(x, y) != "C":
+        if canvas.get(x, y) != "C":
             continue
         bucket = int((tval - lo) / span * (len(CORE_KEYS) - 1) + 0.5)
-        put(x, y, CORE_KEYS[bucket])
+        canvas.put(x, y, CORE_KEYS[bucket])
     return canvas
 
 
@@ -421,7 +436,9 @@ def normalize_frame(image: Image.Image, target: int = 26) -> Image.Image:
 def render_rod_frame(tier: str, enhanced: bool, cast: bool, phase: int, frames: int) -> Image.Image:
     canvas = build_canvas(enhanced, cast)
     palette, _ = frame_palette(tier, enhanced, phase, frames)
-    return normalize_frame(canvas.to_image(palette))
+    # build_canvas already maps artwork into the centered 26px box, so no
+    # resampling is needed (keeps the 1px fishing line intact on every tier).
+    return canvas.to_image(palette)
 
 
 def render_rod(tier: str, enhanced: bool = False, cast: bool = False) -> Image.Image:
@@ -435,7 +452,7 @@ def render_rod_strip(tier: str, enhanced: bool, cast: bool, frames: int = ANIMAT
     frametime = TIER_ANIMATIONS[tier][1]
     for phase in range(frames):
         palette, frametime = frame_palette(tier, enhanced, phase, frames)
-        frame = normalize_frame(build_canvas(enhanced, cast).to_image(palette))
+        frame = build_canvas(enhanced, cast).to_image(palette)
         strip.alpha_composite(frame, (0, TEXTURE_SIZE * phase))
     return strip, frametime
 
