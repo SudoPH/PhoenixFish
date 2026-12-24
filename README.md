@@ -4,7 +4,7 @@
 
 **Build Beyond Vanilla Fishing.**
 
-A highly customizable, performance-focused fishing plugin for **Paper** and **Purpur** servers.
+A highly customizable, performance-focused fishing plugin for **Paper** and **Purpur** servers. **Folia support will be added in the next update (1.7.2).**
 
 <br>
 
@@ -15,6 +15,7 @@ A highly customizable, performance-focused fishing plugin for **Paper** and **Pu
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20--%2026.3-62B47A?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-21%2B-ED8B00?style=flat-square)
 ![Platform](https://img.shields.io/badge/Paper%20%7C%20Purpur-supported-0EA5E9?style=flat-square)
+![Folia](https://img.shields.io/badge/Folia-coming%20in%201.7.2-8B5CF6?style=flat-square)
 ![Status](https://img.shields.io/badge/Status-In%20Development-EAB308?style=flat-square)
 
 <br>
@@ -480,6 +481,8 @@ Rewards are distributed to the **top 3 players** when the tournament ends. Playe
 
 Use these placeholders in scoreboards, holograms, Skript and any other plugin that supports [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/). PlaceholderAPI is optional: without it PhoenixFish works as usual, just without placeholders.
 
+> **1.7.2 (development build):** the season, collection, active-contract and market placeholders in this table will be included in the next update.
+
 | Placeholder | Returns |
 |:--|:--|
 | `%phoenixfish_level%` | Fishing level |
@@ -494,6 +497,8 @@ Use these placeholders in scoreboards, holograms, Skript and any other plugin th
 | `%phoenixfish_discovered_count%` | Discovered species |
 | `%phoenixfish_total_fish_count%` | Total species in the catalog |
 | `%phoenixfish_discovered_percent%` | Catalog completion (%) |
+| `%phoenixfish_collection_percent%` | Alias for catalog completion (%) |
+| `%phoenixfish_collection_completed%`, `collection_total`, `collection_remaining` | Collected / total / remaining species |
 | `%phoenixfish_total_catches%` | Total catches |
 | `%phoenixfish_biggest_fish%` | Heaviest fish caught |
 | `%phoenixfish_biggest_weight%` | Weight of the heaviest fish |
@@ -503,6 +508,13 @@ Use these placeholders in scoreboards, holograms, Skript and any other plugin th
 | `%phoenixfish_mutation_count%` | Mutated fish caught |
 | `%phoenixfish_total_earnings%` | Total earnings |
 | `%phoenixfish_mode%` | `custom` or `vanilla` |
+| `%phoenixfish_season_<rank\|score\|number\|time_left\|time_left_days>%` | Season ranking, score, number and remaining time |
+| `%phoenixfish_active_contract%` | First unclaimed contract with progress, e.g. `Catch 10 Sea Bass (3/10)` |
+| `%phoenixfish_active_contract_<name\|progress>%` | Name or progress of the first unclaimed contract |
+| `%phoenixfish_contracts_<active\|claimable>%` | Unclaimed / completed-claimable contract counts |
+| `%phoenixfish_market_<fish_id>%` | Current dynamic market multiplier for a fish (2 decimals) |
+| `%phoenixfish_market_multiplier_<fish_id>%` | Alias for the market multiplier |
+| `%phoenixfish_market_percent_<fish_id>%` | Multiplier as whole percentage (100 = normal) |
 | `%phoenixfish_pb_<fish_id>%` | Personal best weight for a fish |
 | `%phoenixfish_sr_<fish_id>%` | Server record weight for a fish |
 | `%phoenixfish_tournament_<active\|score\|leader\|leader_score\|time_left>%` | Tournament status and stats |
@@ -604,7 +616,7 @@ Database and record operations are designed to minimize blocking on the main ser
 | 1.21.x | Java 21 |
 | 26.1 and newer | Java 25 |
 
-PhoenixFish itself is built for Java 21 and runs on newer versions. A **Paper** or **Purpur** server on **Minecraft 1.21 – 26.3** is required (tested on Paper 26.1.2 and 26.3).
+PhoenixFish itself is built for Java 21 and runs on newer versions. A **Paper** or **Purpur** server on **Minecraft 1.21 – 26.3** is required (tested on Paper 26.1.2 and Paper 26.3). **Folia support will be added in the next update (1.7.2)** — region-aware global/region/entity/async scheduling is implemented on the development tree and tested on Folia 26.3, pending release.
 
 ### Steps
 
@@ -895,31 +907,43 @@ See the [PhoenixCraft releases](https://github.com/SudoPH/PhoenixCraft/releases/
 
 PhoenixFish is in **active development** and continuously receives new features, balancing improvements, optimizations, integrations and bug fixes. For the latest changes, see the [GitHub Releases](https://github.com/SudoPH/PhoenixFish/releases).
 
+> **Next release (1.7.2, in progress):** **Folia support will be added in 1.7.2**, along with `ItemFixer` hardening and the expanded PlaceholderAPI set. These features are implemented on the development tree and pending release; everything else below is planned.
+
 ### 🗺️ Roadmap
 
-Plans are indicative and may change based on feedback and testing.
+Plans are indicative and may change based on feedback and testing. Checked items are implemented on the development tree for the upcoming 1.7.2 release; unchecked items are still planned.
 
-**1.7.2 — Maintenance & API polish**
-- [ ] Harden `ItemFixer` so foreign `FISHING_ROD` GUI items are never rewritten to a default rod (PDC/holder-aware item fixing)
-- [ ] Expand PlaceholderAPI: season rank, collection completion, active contract, market multiplier
-- [ ] New API events and methods: minigame start/end, skill upgrade, contract completion, season end
-- [ ] Add automated tests for core formulas and config parsing
+**1.7.2 — Maintenance, Folia & API polish** *(in progress)*
+- [x] **Folia support** — **will be added in 1.7.2**: region-aware scheduling for every task/listener (global/region/entity schedulers), Folia-safe minigame, tournaments, rod aura, fix-all and async cache (implemented on the development tree; pending release)
+- [x] **`ItemFixer` hardening** — foreign plugin `FISHING_ROD` GUI items (CMD `0`, unknown inventory holders) are never rewritten into a default rod; PDC-marked rods and real containers still get fixed
+- [x] **PlaceholderAPI expansion** — season rank/score/number/time left, collection completion/remaining, active contract name/progress, claimable contract counts and per-fish market multiplier/percent (full list in the PlaceholderAPI section)
+- [ ] **Developer API expansion** — new events/methods for minigame start/end, skill upgrade, contract completion and season end; publish a stable add-on/developer API
+- [ ] **Automated tests & CI** — unit tests for core formulas, config parsing and persistence; automated build/CI pipeline
+- [ ] **Wider compatibility & distribution** — broaden the tested server/version range and publish on Modrinth / Hangar / Spigot alongside GitHub Releases
 
-**1.8.0 — Player experience**
-- [ ] **Fishing Journal (`/pf journal`)**: personal stats per species, heaviest catch, mutations, first-caught dates, collection completion percentage and rewards
-- [ ] **Live Market GUI + sales history**: current dynamic price multiplier, trending fish and recent sales; bulk-sell confirmation preview
-- [ ] **Chum**: use chum in water to give nearby players a temporary rare-fish/mutation bonus
-- [ ] **Scheduled world events**: 10–15 minute global events such as "Fishing Frenzy" and "Shiny Migration" with broadcasts and rewards
+**1.8.0 — Player experience & integrations**
+- [ ] **Fishing Journal (`/pf journal`)** — personal stats per species, heaviest catch, mutations, first-caught dates, collection completion percentage and journal rewards
+- [ ] **Live Market GUI + sales history** — current dynamic price multiplier, trending fish, recent sales history and a bulk-sell confirmation preview
+- [ ] **Chum** — use chum in water to give nearby players a temporary rare-fish/mutation bonus
+- [ ] **Scheduled world events** — 10–15 minute global events such as **Fishing Frenzy** and **Shiny Migration** with broadcasts, boss bars and rewards
+- [ ] **Optional economy & ecosystem hooks**
+  - Vault, PlayerPoints and CoinsEngine — optional economy bridges with the internal balance as fallback
+  - Jobs and mcMMO — optional progression hooks
+  - WorldGuard / RedProtect — region-aware fishing rules
+  - ItemsAdder, Oraxen and ModelEngine — optional custom item/model bridges
+- [ ] **Anti-abuse & QoL** — AFK/macro detection, fishing bag/backpack, per-player economy limits and configurable anti-farm caps
 
-**1.9.0 — Endgame**
-- [ ] **Mythic / boss fish minigame**: long multi-phase minigame with boss bar, extra phases, co-op support and unique rewards
+**1.9.0 — Endgame, variety & content**
+- [ ] **Mythic / boss fish minigame** — long multi-phase minigame with boss bar, extra phases, co-op support and unique rewards
+- [ ] **Minigame variety** — selectable tension, rhythm, click and pull styles with deeper per-fish/per-rod customisation
+- [ ] **Expanded default content** — much larger out-of-the-box pool (60+ fish, more rods and baits, legendary/mythic tiers, treasure tables) so fresh installs are immediately rich
+- [ ] **Configurable economy modes** — multi-economy support and server-defined earning/sale limits
 
 **Future ideas**
 - New skills: **Treasure Hunter** (rare loot chance), **Weather Affinity** (rain/thunder bonus), **Steady Hands** (tension reduction)
-- New achievements and contracts: contract streaks, total weight, collection completion, season participation
-- Additional default content: legendary/mythic fish, rods and baits
-
-<br>
+- More achievements and contracts: contract streaks, total weight caught, collection completion, season participation
+- Crafting guilds / shared research, Masterwork quality, blueprint collection and recipe book expansions
+- Add-on marketplace/docs, community translations and broader version/mod-loader support
 
 ## 🤝 Contributing
 
