@@ -9,6 +9,12 @@
         "custom_model_data": 40018
       },
       "model": "phoenixfish:item/blaze_bait"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60173
+      },
+      "model": "phoenixcraft:item/gui_event_frenzy"
     }
   ]
 }

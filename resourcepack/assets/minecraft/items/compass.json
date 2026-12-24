@@ -13,6 +13,13 @@
           "type": "minecraft:model",
           "model": "phoenixcraft:item/gui_search"
         }
+      },
+      {
+        "threshold": 60174,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_season_metric"
+        }
       }
     ]
   }

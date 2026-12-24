@@ -33,7 +33,7 @@ console_autosave: "Auto-saved fishing data for %players% online players."
 # Commands
 no_permission: "<red>You don't have permission to use this command!</red>"
 player_only: "<red>This command can only be run by a player!</red>"
-usage_giverod: "<yellow>Usage: /phoenixfish giverod <rod-name></yellow>"
+usage_giverod: "<yellow>Usage: /phoenixfish giverod [player] <rod-name></yellow>"
 usage_givebait: "<yellow>Usage: /phoenixfish givebait <bait-name></yellow>"
 usage_fix: "<yellow>Update your items: /phoenixfish fix</yellow>"
 usage_fixall: "<yellow>Update the whole server: /phoenixfish fixall</yellow>"

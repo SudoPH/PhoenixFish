@@ -9,6 +9,12 @@
         "custom_model_data": 60004
       },
       "model": "phoenixcraft:item/gui_search"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60174
+      },
+      "model": "phoenixcraft:item/gui_season_metric"
     }
   ]
 }

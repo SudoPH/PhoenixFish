@@ -557,7 +557,7 @@ features:
     enabled: false
     show-title: true
     list:
-      first-catch: { type: "TOTAL_CATCHS", target: 1, tier: "bronze", reward-commands: ["give %player% fishing_rod 1"] }
+      first-catch: { type: "TOTAL_CATCHS", target: 1, tier: "bronze", reward-commands: ["phoenixfish giverod %player% hardwood_rod"] }
       apprentice-fisher: { type: "TOTAL_CATCHS", target: 50, tier: "bronze", reward-commands: ["eco give %player% 500"] }
       master-fisher: { type: "TOTAL_CATCHS", target: 500, tier: "silver", reward-commands: ["eco give %player% 2000"] }
       rare-hunter: { type: "RARITY_COUNT", target: "rarity:3:10", tier: "silver", reward-commands: ["eco give %player% 1000"] }

@@ -62,6 +62,27 @@
           "type": "minecraft:model",
           "model": "phoenixcraft:item/gui_table_empty"
         }
+      },
+      {
+        "threshold": 60175,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_seasons_empty"
+        }
+      },
+      {
+        "threshold": 60176,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_commissions_empty"
+        }
+      },
+      {
+        "threshold": 60177,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_events_empty"
+        }
       }
     ]
   }

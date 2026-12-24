@@ -51,6 +51,24 @@
         "custom_model_data": 60163
       },
       "model": "phoenixcraft:item/gui_table_empty"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60175
+      },
+      "model": "phoenixcraft:item/gui_seasons_empty"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60176
+      },
+      "model": "phoenixcraft:item/gui_commissions_empty"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60177
+      },
+      "model": "phoenixcraft:item/gui_events_empty"
     }
   ]
 }

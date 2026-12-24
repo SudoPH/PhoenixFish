@@ -719,7 +719,7 @@ Main command: `/phoenixfish` (aliases: `/pf`, `/pfish`). All commands support ta
 | `/phoenixfish settings list` | Shows the current language and all feature switches. | `phoenixfish.settings` |
 | `/phoenixfish toggle <player>` | Toggles another player's fishing mode. | `phoenixfish.admin` |
 | `/phoenixfish toggle reset <player>` | Resets a player's fishing mode to the default. | `phoenixfish.admin` |
-| `/phoenixfish giverod <rod>` | Gives a custom fishing rod. | `phoenixfish.admin` |
+| `/phoenixfish giverod [player] <rod>` | Gives a custom fishing rod (self, or target form from console/admin — e.g. achievement rewards). | `phoenixfish.admin` |
 | `/phoenixfish givebait <bait>` | Gives custom bait. | `phoenixfish.admin` |
 | `/phoenixfish addlevel <amount>` | Modifies a player's fishing level (-1000 to 1000). | `phoenixfish.admin` |
 | `/phoenixfish addcraft <amount>` | Modifies a player's crafting level. | `phoenixfish.admin` |
@@ -885,7 +885,7 @@ See all versions on the [Releases](https://github.com/SudoPH/PhoenixFish/release
 
 ### PhoenixCraft
 
-**PhoenixCraft** is a released companion add-on (v1.2.0, compatible with PhoenixFish 1.7.x) that provides a categorized crafting GUI for PhoenixFish rods and bait, with crafting levels, search/filter/sort, favorites, batch preview, a crafting queue, co-op crafting and localization. It is **not required** for the core fishing features — without it, rods and bait can be given with `/phoenixfish giverod` and `/phoenixfish givebait`.
+**PhoenixCraft** is a released companion add-on (v1.4.0, compatible with PhoenixFish 1.7.x) that provides a categorized crafting GUI for PhoenixFish rods and bait, with crafting levels, search/filter/sort, favorites, batch preview, a crafting queue, co-op crafting and localization. It is **not required** for the core fishing features — without it, rods and bait can be given with `/phoenixfish giverod` and `/phoenixfish givebait`.
 
 See the [PhoenixCraft releases](https://github.com/SudoPH/PhoenixCraft/releases/latest).
 

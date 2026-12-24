@@ -37,7 +37,7 @@ no_permission: "<red>你没有权限使用此命令！</red>"
 
 player_only: "<red>此命令只能由玩家执行！</red>"
 
-usage_giverod: "<yellow>用法：/phoenixfish giverod <鱼竿名称></yellow>"
+usage_giverod: "<yellow>用法：/phoenixfish giverod [玩家] <鱼竿名></yellow>"
 usage_givebait: "<yellow>用法：/phoenixfish givebait <鱼饵名称></yellow>"
 usage_fix: "<yellow>更新你的物品：/phoenixfish fix</yellow>"
 usage_fixall: "<yellow>更新全服物品：/phoenixfish fixall</yellow>"

@@ -33,7 +33,7 @@ console_autosave: "Çevrimiçi %players% oyuncunun balıkçılık verisi otomati
 # Komutlar
 no_permission: "<red>Bu komutu kullanma yetkin yok!</red>"
 player_only: "<red>Bu komut sadece oyuncular tarafından kullanılabilir!</red>"
-usage_giverod: "<yellow>Kullanım: /phoenixfish giverod <olta-ismi></yellow>"
+usage_giverod: "<yellow>Kullanım: /phoenixfish giverod [oyuncu] <olta-adı></yellow>"
 usage_givebait: "<yellow>Kullanım: /phoenixfish givebait <yem-ismi></yellow>"
 usage_fix: "<yellow>Eşyalarını güncellemek için: /phoenixfish fix</yellow>"
 usage_fixall: "<yellow>Tüm sunucuyu güncellemek için: /phoenixfish fixall</yellow>"

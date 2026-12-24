@@ -61,6 +61,13 @@ public class FishCommand implements CommandExecutor {
             return true;
         }
 
+        // Console-friendly / admin target form: /pf giverod <player> <rod-id>
+        // (also used by achievement reward-commands from console).
+        if (args.length >= 3 && "giverod".equalsIgnoreCase(args[0])) {
+            handleGiveRodTarget(sender, args[1], args[2]);
+            return true;
+        }
+
         if (!(sender instanceof Player player)) {
             sender.sendMessage(plugin.getMessageManager().getMessage("player_only", true));
             return true;
@@ -557,30 +564,54 @@ public class FishCommand implements CommandExecutor {
             player.sendMessage(plugin.getMessageManager().getMessage("no_permission", true));
             return;
         }
+        giveRodTo(player, rodId);
+    }
 
-        rodId = rodId.toLowerCase();
+    /**
+     * Console/admin target form: /pf giverod &lt;player&gt; &lt;rod-id&gt;.
+     * Lets achievement reward-commands (run from console) hand out real
+     * PhoenixFish custom rods instead of vanilla fishing rods.
+     */
+    private void handleGiveRodTarget(CommandSender sender, String targetName, String rodId) {
+        if (!sender.hasPermission("phoenixfish.admin")) {
+            sender.sendMessage(plugin.getMessageManager().getMessage("no_permission", true));
+            return;
+        }
+        Player target = Bukkit.getPlayerExact(targetName);
+        if (target == null || !target.isOnline()) {
+            sender.sendMessage(plugin.getMessageManager().getMessage("fishing_mode_player_not_found",
+                    true, Map.of("%player%", targetName)));
+            return;
+        }
+        giveRodTo(target, rodId);
+    }
+
+    /** Create a real custom rod item (meta + PDC + CMD) and hand it to the target. */
+    private boolean giveRodTo(Player target, String rodId) {
+        rodId = rodId.toLowerCase(java.util.Locale.ROOT);
         ConfigurationSection rodSec = plugin.getFishingListener().getItemFixer().getRodConfig(rodId);
 
         if (rodSec == null) {
-            player.sendMessage(plugin.getMessageManager().getMessage("rod_not_found", true));
-            return;
+            target.sendMessage(plugin.getMessageManager().getMessage("rod_not_found", true));
+            return false;
         }
 
         ItemStack rod = plugin.getFishingListener().getItemFixer().createRodItem(rodSec);
         if (rod == null) {
-            player.sendMessage(plugin.getMessageManager().getMessage("invalid_material", true));
-            return;
+            target.sendMessage(plugin.getMessageManager().getMessage("invalid_material", true));
+            return false;
         }
 
         ItemStack copy = rod.clone();
-        Map<Integer, ItemStack> overflow = player.getInventory().addItem(copy);
+        Map<Integer, ItemStack> overflow = target.getInventory().addItem(copy);
         if (!overflow.isEmpty()) {
             for (ItemStack leftover : overflow.values()) {
-                player.getWorld().dropItemNaturally(player.getLocation(), leftover.clone());
+                target.getWorld().dropItemNaturally(target.getLocation(), leftover.clone());
             }
         }
 
-        player.sendMessage(plugin.getMessageManager().getMessage("rod_given", true));
+        target.sendMessage(plugin.getMessageManager().getMessage("rod_given", true));
+        return true;
     }
 
     private void handleGiveBait(Player player, String baitId) {

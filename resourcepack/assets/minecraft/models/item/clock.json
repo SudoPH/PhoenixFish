@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/clock"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 60170
+      },
+      "model": "phoenixcraft:item/gui_seasons"
+    }
+  ]
+}

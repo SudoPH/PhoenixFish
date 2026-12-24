@@ -9,6 +9,12 @@
         "custom_model_data": 50201
       },
       "model": "phoenixfish:item/gui_sell_confirm"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60171
+      },
+      "model": "phoenixcraft:item/gui_commissions"
     }
   ]
 }
