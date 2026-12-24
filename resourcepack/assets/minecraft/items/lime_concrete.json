@@ -1,0 +1,26 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/lime_concrete"
+    },
+    "entries": [
+      {
+        "threshold": 60050,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_craft"
+        }
+      },
+      {
+        "threshold": 60166,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_batch_confirm"
+        }
+      }
+    ]
+  }
+}

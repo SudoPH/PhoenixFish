@@ -138,6 +138,18 @@
     },
     {
       "predicate": {
+        "custom_model_data": 60010
+      },
+      "model": "phoenixcraft:item/gui_tab_rod"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60100
+      },
+      "model": "phoenixcraft:item/gui_spec_rodsmith"
+    },
+    {
+      "predicate": {
         "cast": 1
       },
       "model": "minecraft:item/fishing_rod_cast"

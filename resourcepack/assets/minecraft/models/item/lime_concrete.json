@@ -1,0 +1,17 @@
+{
+  "parent": "minecraft:block/lime_concrete",
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 60050
+      },
+      "model": "phoenixcraft:item/gui_craft"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60166
+      },
+      "model": "phoenixcraft:item/gui_batch_confirm"
+    }
+  ]
+}

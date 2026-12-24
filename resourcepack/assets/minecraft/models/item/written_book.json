@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/written_book"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 60025
+      },
+      "model": "phoenixcraft:item/gui_recipes"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60140
+      },
+      "model": "phoenixcraft:item/gui_recipe_locked"
+    }
+  ]
+}

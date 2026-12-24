@@ -27,6 +27,13 @@
           "type": "minecraft:model",
           "model": "phoenixfish:item/gui_catalog_bait"
         }
+      },
+      {
+        "threshold": 60011,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_tab_bait"
+        }
       }
     ]
   }

@@ -13,6 +13,48 @@
           "type": "minecraft:model",
           "model": "phoenixfish:item/gui_contract_claimable"
         }
+      },
+      {
+        "threshold": 60005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_filter"
+        }
+      },
+      {
+        "threshold": 60081,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_queue_resume"
+        }
+      },
+      {
+        "threshold": 60082,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_queue_repeat_on"
+        }
+      },
+      {
+        "threshold": 60110,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_research_track_on"
+        }
+      },
+      {
+        "threshold": 60154,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_order_claimed"
+        }
+      },
+      {
+        "threshold": 60160,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_research_cond_met"
+        }
       }
     ]
   }

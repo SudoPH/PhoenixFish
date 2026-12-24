@@ -9,6 +9,18 @@
         "custom_model_data": 50202
       },
       "model": "phoenixfish:item/gui_sell_cancel"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60005
+      },
+      "model": "phoenixcraft:item/gui_filter"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60161
+      },
+      "model": "phoenixcraft:item/gui_research_cond_unmet"
     }
   ]
 }

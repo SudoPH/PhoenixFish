@@ -15,6 +15,24 @@
         "custom_model_data": 50001
       },
       "model": "phoenixfish:item/gui_skill_points"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60060
+      },
+      "model": "phoenixcraft:item/gui_favorite_on"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60061
+      },
+      "model": "phoenixcraft:item/gui_favorite_off"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60062
+      },
+      "model": "phoenixcraft:item/gui_favorites"
     }
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/chest",
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 60054
+      },
+      "model": "phoenixcraft:item/gui_batch_preview"
+    }
+  ]
+}

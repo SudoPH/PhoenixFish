@@ -27,6 +27,27 @@
           "type": "minecraft:model",
           "model": "phoenixfish:item/gui_catalog_back"
         }
+      },
+      {
+        "threshold": 60001,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_nav_prev"
+        }
+      },
+      {
+        "threshold": 60002,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_nav_next"
+        }
+      },
+      {
+        "threshold": 60003,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_nav_back"
+        }
       }
     ]
   }

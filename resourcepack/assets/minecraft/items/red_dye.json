@@ -13,6 +13,20 @@
           "type": "minecraft:model",
           "model": "phoenixfish:item/gui_sell_cancel"
         }
+      },
+      {
+        "threshold": 60005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_filter"
+        }
+      },
+      {
+        "threshold": 60161,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_research_cond_unmet"
+        }
       }
     ]
   }

@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/yellow_concrete",
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 60052
+      },
+      "model": "phoenixcraft:item/gui_craft_max"
+    }
+  ]
+}

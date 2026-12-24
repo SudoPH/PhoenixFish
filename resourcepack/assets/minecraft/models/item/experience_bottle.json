@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/experience_bottle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 60006
+      },
+      "model": "phoenixcraft:item/gui_sort"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60021
+      },
+      "model": "phoenixcraft:item/gui_spec"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60102
+      },
+      "model": "phoenixcraft:item/gui_spec_artisan"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60165
+      },
+      "model": "phoenixcraft:item/gui_batch_status"
+    }
+  ]
+}

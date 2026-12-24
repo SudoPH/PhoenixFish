@@ -15,6 +15,42 @@
         "custom_model_data": 50401
       },
       "model": "phoenixfish:item/gui_contract_active"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60006
+      },
+      "model": "phoenixcraft:item/gui_sort"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60012
+      },
+      "model": "phoenixcraft:item/gui_tab_category"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60151
+      },
+      "model": "phoenixcraft:item/gui_order_daily"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60153
+      },
+      "model": "phoenixcraft:item/gui_order_ready"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60162
+      },
+      "model": "phoenixcraft:item/gui_research_no_node"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60163
+      },
+      "model": "phoenixcraft:item/gui_table_empty"
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/map"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 60152
+      },
+      "model": "phoenixcraft:item/gui_order_weekly"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60153
+      },
+      "model": "phoenixcraft:item/gui_order_ready"
+    }
+  ]
+}

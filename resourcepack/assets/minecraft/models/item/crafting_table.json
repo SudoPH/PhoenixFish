@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:block/crafting_table",
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 60027
+      },
+      "model": "phoenixcraft:item/gui_table"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60050
+      },
+      "model": "phoenixcraft:item/gui_craft"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60130
+      },
+      "model": "phoenixcraft:item/gui_info"
+    }
+  ]
+}

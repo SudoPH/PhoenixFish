@@ -1,0 +1,40 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/experience_bottle"
+    },
+    "entries": [
+      {
+        "threshold": 60006,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_sort"
+        }
+      },
+      {
+        "threshold": 60021,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_spec"
+        }
+      },
+      {
+        "threshold": 60102,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_spec_artisan"
+        }
+      },
+      {
+        "threshold": 60165,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_batch_status"
+        }
+      }
+    ]
+  }
+}

@@ -652,6 +652,8 @@ PhoenixFish ships with an optional pixel-art resource pack that gives its custom
 
 See [`resourcepack/README.md`](resourcepack/README.md) for the folder layout, generation tools and preview images (`resourcepack/preview/rods.png`, `resourcepack/preview/fish.png`, `resourcepack/preview/baits.png`, `resourcepack/preview/minigame_ui.png`, `resourcepack/preview/gui.png`).
 
+If the sibling **PhoenixCraft** repository is present (or `PHOENIXCRAFT_ICONPACK_FRAGMENT` is set), `tools/resourcepack/build.py` automatically merges its optional GUI icon fragment (CMD `60000-60999`) into this same zip — one combined pack, no second `resource-pack` URL. See [`resourcepack/README.md`](resourcepack/README.md).
+
 <br>
 
 ## 🎮 Getting Started

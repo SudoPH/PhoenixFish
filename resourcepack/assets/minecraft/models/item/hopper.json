@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/hopper",
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 60005
+      },
+      "model": "phoenixcraft:item/gui_filter"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60026
+      },
+      "model": "phoenixcraft:item/gui_queue"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60055
+      },
+      "model": "phoenixcraft:item/gui_queue_add"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60091
+      },
+      "model": "phoenixcraft:item/gui_table_autofill"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60150
+      },
+      "model": "phoenixcraft:item/gui_queue_empty"
+    }
+  ]
+}

@@ -9,6 +9,12 @@
         "custom_model_data": 50004
       },
       "model": "phoenixfish:item/gui_skill_double"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60101
+      },
+      "model": "phoenixcraft:item/gui_spec_baitmaster"
     }
   ]
 }

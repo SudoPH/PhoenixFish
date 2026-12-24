@@ -21,6 +21,12 @@
         "custom_model_data": 50103
       },
       "model": "phoenixfish:item/gui_catalog_bait"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60011
+      },
+      "model": "phoenixcraft:item/gui_tab_bait"
     }
   ]
 }

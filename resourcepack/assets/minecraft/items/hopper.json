@@ -1,0 +1,47 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/hopper"
+    },
+    "entries": [
+      {
+        "threshold": 60005,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_filter"
+        }
+      },
+      {
+        "threshold": 60026,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_queue"
+        }
+      },
+      {
+        "threshold": 60055,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_queue_add"
+        }
+      },
+      {
+        "threshold": 60091,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_table_autofill"
+        }
+      },
+      {
+        "threshold": 60150,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_queue_empty"
+        }
+      }
+    ]
+  }
+}

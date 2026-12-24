@@ -9,6 +9,30 @@
         "custom_model_data": 50305
       },
       "model": "phoenixfish:item/gui_ach_locked"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60080
+      },
+      "model": "phoenixcraft:item/gui_queue_pause"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60083
+      },
+      "model": "phoenixcraft:item/gui_queue_repeat_off"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60111
+      },
+      "model": "phoenixcraft:item/gui_research_track_off"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60120
+      },
+      "model": "phoenixcraft:item/gui_ach_locked"
     }
   ]
 }

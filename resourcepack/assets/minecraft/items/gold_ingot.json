@@ -41,6 +41,48 @@
           "type": "minecraft:model",
           "model": "phoenixfish:item/gui_ach_diamond"
         }
+      },
+      {
+        "threshold": 60006,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_sort"
+        }
+      },
+      {
+        "threshold": 60121,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_ach_bronze"
+        }
+      },
+      {
+        "threshold": 60122,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_ach_silver"
+        }
+      },
+      {
+        "threshold": 60123,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_ach_gold"
+        }
+      },
+      {
+        "threshold": 60124,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_ach_diamond"
+        }
+      },
+      {
+        "threshold": 60125,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_ach_unlocked"
+        }
       }
     ]
   }

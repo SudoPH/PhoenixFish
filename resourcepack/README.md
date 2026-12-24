@@ -20,6 +20,28 @@ All **128 item sprites** (21 rods, 32 fish, 28 baits, 8 skill icons, 18 other GU
 2. Copy `resourcepack/dist/PhoenixFish-ResourcePack-<version>.zip` to the server's resource pack folder.
 3. Point `resource-pack` in `server.properties` to its URL, or serve it through your resource-pack plugin.
 
+## Optional PhoenixCraft GUI icons (merged)
+
+When the sibling `PhoenixCraft-source/resourcepack/fragment/dispatcher_entries.json`
+exists (or `PHOENIXCRAFT_ICONPACK_FRAGMENT` points at a fragment folder),
+`tools/resourcepack/build.py` automatically merges PhoenixCraft's 63 GUI icons
+(CMD `60000-60999`, namespace `phoenixcraft`) into this pack:
+
+- copies `assets/phoenixcraft/**` (textures + item models)
+- merges `range_dispatch` entries into existing `assets/minecraft/items/*.json`
+  (both cast/uncast branches for `fishing_rod`) or creates new material files
+- merges legacy `overrides` into `assets/minecraft/models/item/*.json`
+- updates the pack description to mention PhoenixCraft and still writes one
+  deterministic zip
+
+```bash
+cd ../PhoenixCraft-source && python3 tools/iconpack/generate.py
+cd ../PhoenixFish-repo && python3 tools/resourcepack/build.py
+```
+
+Without the fragment the build stays PhoenixFish-only (stale merged
+`assets/phoenixcraft` is removed).
+
 ## Compatibility
 
 - **Minecraft 1.21.4+ and 26.x** - `assets/minecraft/items/<material>.json` with `minecraft:range_dispatch` on `minecraft:custom_model_data`; fishing rods keep the vanilla `minecraft:fishing_rod/cast` condition (separate cast sprites).

@@ -21,6 +21,24 @@
         "custom_model_data": 50107
       },
       "model": "phoenixfish:item/gui_catalog_back"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60001
+      },
+      "model": "phoenixcraft:item/gui_nav_prev"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60002
+      },
+      "model": "phoenixcraft:item/gui_nav_next"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60003
+      },
+      "model": "phoenixcraft:item/gui_nav_back"
     }
   ]
 }

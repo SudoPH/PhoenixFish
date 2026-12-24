@@ -1,0 +1,47 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/book"
+    },
+    "entries": [
+      {
+        "threshold": 60023,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_stats"
+        }
+      },
+      {
+        "threshold": 60090,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_table_picker"
+        }
+      },
+      {
+        "threshold": 60112,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_research_discovery"
+        }
+      },
+      {
+        "threshold": 60142,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_ingredients"
+        }
+      },
+      {
+        "threshold": 60164,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_batch_summary"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/red_concrete",
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 60053
+      },
+      "model": "phoenixcraft:item/gui_craft_disabled"
+    }
+  ]
+}

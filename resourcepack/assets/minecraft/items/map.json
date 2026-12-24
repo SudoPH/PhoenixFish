@@ -1,0 +1,26 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/map"
+    },
+    "entries": [
+      {
+        "threshold": 60152,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_order_weekly"
+        }
+      },
+      {
+        "threshold": 60153,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_order_ready"
+        }
+      }
+    ]
+  }
+}

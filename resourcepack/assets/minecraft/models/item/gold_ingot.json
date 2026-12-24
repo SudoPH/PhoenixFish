@@ -33,6 +33,42 @@
         "custom_model_data": 50304
       },
       "model": "phoenixfish:item/gui_ach_diamond"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60006
+      },
+      "model": "phoenixcraft:item/gui_sort"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60121
+      },
+      "model": "phoenixcraft:item/gui_ach_bronze"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60122
+      },
+      "model": "phoenixcraft:item/gui_ach_silver"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60123
+      },
+      "model": "phoenixcraft:item/gui_ach_gold"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60124
+      },
+      "model": "phoenixcraft:item/gui_ach_diamond"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60125
+      },
+      "model": "phoenixcraft:item/gui_ach_unlocked"
     }
   ]
 }

@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/book"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 60023
+      },
+      "model": "phoenixcraft:item/gui_stats"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60090
+      },
+      "model": "phoenixcraft:item/gui_table_picker"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60112
+      },
+      "model": "phoenixcraft:item/gui_research_discovery"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60142
+      },
+      "model": "phoenixcraft:item/gui_ingredients"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60164
+      },
+      "model": "phoenixcraft:item/gui_batch_summary"
+    }
+  ]
+}

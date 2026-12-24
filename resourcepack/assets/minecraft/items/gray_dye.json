@@ -13,6 +13,34 @@
           "type": "minecraft:model",
           "model": "phoenixfish:item/gui_ach_locked"
         }
+      },
+      {
+        "threshold": 60080,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_queue_pause"
+        }
+      },
+      {
+        "threshold": 60083,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_queue_repeat_off"
+        }
+      },
+      {
+        "threshold": 60111,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_research_track_off"
+        }
+      },
+      {
+        "threshold": 60120,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_ach_locked"
+        }
       }
     ]
   }

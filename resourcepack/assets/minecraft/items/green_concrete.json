@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:block/green_concrete"
+    },
+    "entries": [
+      {
+        "threshold": 60051,
+        "model": {
+          "type": "minecraft:model",
+          "model": "phoenixcraft:item/gui_craft_close"
+        }
+      }
+    ]
+  }
+}

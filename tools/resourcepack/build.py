@@ -13,7 +13,9 @@ Outputs:
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
 import zipfile
 from pathlib import Path
 
@@ -64,10 +66,203 @@ def project_version() -> str:
     return match.group(1) if match else "dev"
 
 
-def write_pack_meta() -> Path:
+def write_pack_meta(with_phoenixcraft: bool = False) -> Path:
+    meta = json.loads(json.dumps(PACK_META))
+    if with_phoenixcraft:
+        meta["pack"]["description"] = (
+            "§bPhoenixFish §7+ §dPhoenixCraft §8- rods, fish, baits, GUI icons & minigame FX"
+        )
     path = PACK_DIR / "pack.mcmeta"
-    write_json(path, PACK_META)
+    write_json(path, meta)
     return path
+
+
+PC_CMD_MIN = 60000
+PC_CMD_MAX = 60999
+PC_NAMESPACE = "phoenixcraft"
+
+
+def find_pc_fragment() -> Path | None:
+    """Locate the optional PhoenixCraft GUI icon-pack fragment.
+
+    Search order: env PHOENIXCRAFT_ICONPACK_FRAGMENT, then the sibling
+    PhoenixCraft-source repo (../../PhoenixCraft-source/resourcepack/fragment).
+    """
+    candidates = []
+    env = os.environ.get("PHOENIXCRAFT_ICONPACK_FRAGMENT")
+    if env:
+        candidates.append(Path(env))
+    candidates.append(REPO_ROOT.parent / "PhoenixCraft-source" / "resourcepack" / "fragment")
+    for cand in candidates:
+        if (cand / "dispatcher_entries.json").exists():
+            return cand
+    return None
+
+
+def strip_phoenixcraft_entries(base_materials: set[str]) -> None:
+    """Remove previously merged PhoenixCraft-range (60000-60999) entries from
+    all dispatchers/legacy models; delete PC-only material files left empty."""
+    def _in_pc_range(v) -> bool:
+        try:
+            return PC_CMD_MIN <= int(v) <= PC_CMD_MAX
+        except (TypeError, ValueError):
+            return False
+
+    for modern_path in sorted((MINECRAFT_DIR / "items").glob("*.json")):
+        mat = modern_path.stem.upper()
+        has_base = mat in base_materials
+        try:
+            data = json.loads(modern_path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        root = data.get("model", {})
+        if root.get("type") == "minecraft:condition":
+            dispatches = [root.get("on_false", {}), root.get("on_true", {})]
+        elif root.get("type") == "minecraft:range_dispatch":
+            dispatches = [root]
+        else:
+            dispatches = []
+        changed = False
+        for dispatch in dispatches:
+            entries = dispatch.get("entries", [])
+            kept = [e for e in entries if not _in_pc_range(e.get("threshold"))]
+            if len(kept) != len(entries):
+                dispatch["entries"] = kept
+                changed = True
+        remaining = sum(len(d.get("entries", [])) for d in dispatches)
+        legacy_path = MINECRAFT_DIR / "models" / "item" / modern_path.name
+        if not has_base and remaining == 0:
+            modern_path.unlink(missing_ok=True)
+            legacy_path.unlink(missing_ok=True)
+            continue
+        if changed and has_base:
+            write_json(modern_path, data)
+        if legacy_path.exists():
+            try:
+                legacy = json.loads(legacy_path.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            overrides = legacy.get("overrides", [])
+            kept_o = [o for o in overrides
+                      if not _in_pc_range(o.get("predicate", {}).get("custom_model_data"))]
+            if len(kept_o) != len(overrides):
+                if has_base:
+                    legacy["overrides"] = kept_o
+                    write_json(legacy_path, legacy)
+                elif not kept_o:
+                    legacy_path.unlink(missing_ok=True)
+
+
+
+def merge_phoenixcraft_fragment(fragment_dir: Path, base_materials: set[str]) -> dict:
+    """Merge PhoenixCraft GUI icons (CMD 60000-60999) into this pack (idempotent).
+
+    Previously merged PhoenixCraft-range entries are stripped from every
+    dispatcher/legacy model first (PC-only material files are removed when
+    they end up empty), then the current fragment is applied fresh.
+
+    - copies assets/phoenixcraft/** (textures + item models)
+    - merges range_dispatch entries into existing assets/minecraft/items/*.json
+      (both uncast and cast branches for FISHING_ROD) or creates new files
+    - merges legacy overrides into assets/minecraft/models/item/*.json
+    """
+    manifest = json.loads((fragment_dir / "dispatcher_entries.json").read_text(encoding="utf-8"))
+    src_ns = fragment_dir / "assets" / PC_NAMESPACE
+    dst_ns = ASSETS_DIR / PC_NAMESPACE
+    if dst_ns.exists():
+        shutil.rmtree(dst_ns)
+    shutil.copytree(src_ns, dst_ns)
+
+    strip_phoenixcraft_entries(base_materials)
+
+    merged_mats = 0
+    merged_entries = 0
+    for material, meta in manifest.get("materials", {}).items():
+        raw_entries = list(meta.get("entries", []))
+        if not raw_entries:
+            continue
+        for e in raw_entries:
+            cmd = int(e["threshold"])
+            if not (PC_CMD_MIN <= cmd <= PC_CMD_MAX):
+                raise SystemExit(f"PhoenixCraft CMD {cmd} on {material} outside {PC_CMD_MIN}-{PC_CMD_MAX}")
+        model_entries = [
+            {
+                "threshold": int(e["threshold"]),
+                "model": {"type": "minecraft:model", "model": e["model"]},
+            }
+            for e in sorted(raw_entries, key=lambda x: int(x["threshold"]))
+        ]
+        legacy_new = [
+            {
+                "predicate": {"custom_model_data": int(e["threshold"])},
+                "model": e["model"],
+            }
+            for e in sorted(raw_entries, key=lambda x: int(x["threshold"]))
+        ]
+
+        mat_file = f"{material.lower()}.json"
+        modern_path = MINECRAFT_DIR / "items" / mat_file
+        legacy_path = MINECRAFT_DIR / "models" / "item" / mat_file
+
+        # ── modern dispatcher ──
+        if modern_path.exists():
+            data = json.loads(modern_path.read_text(encoding="utf-8"))
+            root = data["model"]
+            if root.get("type") == "minecraft:condition":
+                dispatches = [root["on_false"], root["on_true"]]
+            else:
+                dispatches = [root]
+            for dispatch in dispatches:
+                existing = {int(e["threshold"]) for e in dispatch.get("entries", [])}
+                for e in model_entries:
+                    if e["threshold"] in existing:
+                        raise SystemExit(f"{mat_file}: duplicate CMD {e['threshold']} in modern dispatcher")
+                    dispatch.setdefault("entries", []).append(e)
+                dispatch["entries"].sort(key=lambda e: int(e["threshold"]))
+        else:
+            fallback = meta.get("modern_fallback") or f"minecraft:item/{material.lower()}"
+            data = {
+                "model": {
+                    "type": "minecraft:range_dispatch",
+                    "property": "minecraft:custom_model_data",
+                    "fallback": {"type": "minecraft:model", "model": fallback},
+                    "entries": model_entries,
+                }
+            }
+        write_json(modern_path, data)
+
+        # ── legacy model overrides ──
+        if legacy_path.exists():
+            legacy = json.loads(legacy_path.read_text(encoding="utf-8"))
+            overrides = list(legacy.get("overrides", []))
+            cmd_overrides = [o for o in overrides if "custom_model_data" in o.get("predicate", {})]
+            other_overrides = [o for o in overrides if "custom_model_data" not in o.get("predicate", {})]
+            existing = {int(o["predicate"]["custom_model_data"]) for o in cmd_overrides}
+            for o in legacy_new:
+                cmd = int(o["predicate"]["custom_model_data"])
+                if cmd in existing:
+                    raise SystemExit(f"{mat_file}: duplicate CMD {cmd} in legacy overrides")
+                cmd_overrides.append(o)
+            cmd_overrides.sort(key=lambda o: int(o["predicate"]["custom_model_data"]))
+            legacy["overrides"] = cmd_overrides + other_overrides
+        else:
+            if meta.get("is_item_form", True):
+                legacy = {
+                    "parent": "minecraft:item/generated",
+                    "textures": {"layer0": f"minecraft:item/{material.lower()}"},
+                    "overrides": legacy_new,
+                }
+            else:
+                legacy = {
+                    "parent": meta.get("legacy_parent", f"minecraft:block/{material.lower()}"),
+                    "overrides": legacy_new,
+                }
+        write_json(legacy_path, legacy)
+
+        merged_mats += 1
+        merged_entries += len(model_entries)
+
+    return {"materials": merged_mats, "entries": merged_entries}
 
 
 def make_pack_icon() -> Path:
@@ -238,19 +433,56 @@ def validate_pack(items: list[ItemDef]) -> list[str]:
             thresholds = [e["threshold"] for e in dispatch["entries"]]
             if thresholds != sorted(thresholds) or len(thresholds) != len(set(thresholds)):
                 errors.append(f"{mat_file}: thresholds not strictly ascending")
-            if thresholds != [it.custom_model_data for it in group]:
+            base_thresholds = [t for t in thresholds if not (PC_CMD_MIN <= t <= PC_CMD_MAX)]
+            if base_thresholds != [it.custom_model_data for it in group]:
                 errors.append(f"{mat_file}: dispatcher CMD set mismatch")
             for entry in dispatch["entries"]:
                 ref = entry["model"]["model"]
                 if ref.startswith("phoenixfish:item/"):
                     if not (MODELS_DIR / f"{ref.split('/', 2)[-1]}.json").exists():
                         errors.append(f"{mat_file}: missing model {ref}")
+                elif ref.startswith(f"{PC_NAMESPACE}:item/"):
+                    pc_model = ASSETS_DIR / PC_NAMESPACE / "models" / "item" / f"{ref.split('/', 2)[-1]}.json"
+                    if not pc_model.exists():
+                        errors.append(f"{mat_file}: missing PhoenixCraft model {ref}")
         for it in group:
             if it.custom_model_data not in legacy_cmds:
                 errors.append(f"{mat_file}: legacy overrides missing CMD {it.custom_model_data}")
             if legacy_cmds.get(it.custom_model_data) != f"phoenixfish:item/{item_name(it)}":
                 errors.append(f"{mat_file}: legacy override mismatch for {it.id}")
-    report.append(f"dispatchers: {modern_count} modern (items/) + {legacy_count} legacy (models/item/)")
+    # ── PhoenixCraft-only materials (merged from the optional icon pack) ──
+    base_mat_files = {f"{m.lower()}.json" for m in grouped}
+    pc_only = 0
+    for modern_path in sorted((MINECRAFT_DIR / "items").glob("*.json")):
+        if modern_path.name in base_mat_files:
+            continue
+        data = json.loads(modern_path.read_text(encoding="utf-8"))
+        root = data.get("model", {})
+        if root.get("type") != "minecraft:range_dispatch":
+            continue
+        entries = root.get("entries", [])
+        thresholds = [int(e["threshold"]) for e in entries]
+        if not thresholds or thresholds != sorted(thresholds) or len(thresholds) != len(set(thresholds)):
+            errors.append(f"{modern_path.name}: thresholds not strictly ascending")
+        for e in entries:
+            if not (PC_CMD_MIN <= int(e["threshold"]) <= PC_CMD_MAX):
+                errors.append(f"{modern_path.name}: unexpected CMD {e['threshold']}")
+            ref = e["model"]["model"]
+            if ref.startswith(f"{PC_NAMESPACE}:item/"):
+                if not (ASSETS_DIR / PC_NAMESPACE / "models" / "item" / f"{ref.split('/', 2)[-1]}.json").exists():
+                    errors.append(f"{modern_path.name}: missing PhoenixCraft model {ref}")
+        legacy_path = MINECRAFT_DIR / "models" / "item" / modern_path.name
+        if not legacy_path.exists():
+            errors.append(f"{modern_path.name}: missing legacy model file")
+        else:
+            legacy = json.loads(legacy_path.read_text(encoding="utf-8"))
+            legacy_cmds = {int(o["predicate"]["custom_model_data"]) for o in legacy.get("overrides", [])
+                           if "custom_model_data" in o.get("predicate", {})}
+            if not set(thresholds).issubset(legacy_cmds):
+                errors.append(f"{modern_path.name}: legacy overrides missing PhoenixCraft CMDs")
+        pc_only += 1
+    report.append(f"dispatchers: {modern_count} modern (items/) + {legacy_count} legacy (models/item/)"
+                  + (f" (+{pc_only} PhoenixCraft-only materials)" if pc_only else ""))
 
     # --- font / GUI glyph providers
     font_dir = ASSETS_DIR / "phoenixfish" / "font"
@@ -318,7 +550,8 @@ def zip_pack(version: str) -> Path:
 
 def main() -> None:
     items = load_items()
-    write_pack_meta()
+    fragment = find_pc_fragment()
+    write_pack_meta(with_phoenixcraft=bool(fragment))
     make_pack_icon()
     generate_rods(items)
     make_rods_preview(items)
@@ -332,12 +565,30 @@ def main() -> None:
     make_gui_preview()
     all_items = items + gui_items()
     generate_models(all_items)
+    pc_merge = None
+    base_materials = set(unique_by_material(
+        [it for it in all_items if (TEXTURES_DIR / f"{item_name(it)}.png").exists()]
+    ).keys())
+    if fragment is not None:
+        pc_merge = merge_phoenixcraft_fragment(fragment, base_materials)
+    else:
+        # No PhoenixCraft fragment — remove stale merged assets and entries.
+        strip_phoenixcraft_entries(base_materials)
+        stale = ASSETS_DIR / PC_NAMESPACE
+        if stale.exists():
+            shutil.rmtree(stale)
     report = validate_pack(all_items)
     version = project_version()
     archive = zip_pack(version)
     print("PhoenixFish resource pack build report")
     for line in report:
         print("  -", line)
+    if pc_merge:
+        print(f"  - PhoenixCraft icon pack merged: {pc_merge['entries']} entries across {pc_merge['materials']} materials "
+              f"(fragment: {fragment})")
+    else:
+        print("  - PhoenixCraft icon pack fragment not found — build is PhoenixFish-only "
+              "(set PHOENIXCRAFT_ICONPACK_FRAGMENT to merge)")
     print(f"  - archive: {archive.relative_to(REPO_ROOT)} ({archive.stat().st_size} bytes)")
     print("  - previews: resourcepack/preview/{rods,fish,baits,minigame_ui,gui}.png")
 

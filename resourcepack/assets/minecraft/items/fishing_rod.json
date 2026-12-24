@@ -163,6 +163,20 @@
             "type": "minecraft:model",
             "model": "phoenixfish:item/gui_catalog_rod"
           }
+        },
+        {
+          "threshold": 60010,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixcraft:item/gui_tab_rod"
+          }
+        },
+        {
+          "threshold": 60100,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixcraft:item/gui_spec_rodsmith"
+          }
         }
       ]
     },
@@ -326,6 +340,20 @@
           "model": {
             "type": "minecraft:model",
             "model": "phoenixfish:item/gui_catalog_rod"
+          }
+        },
+        {
+          "threshold": 60010,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixcraft:item/gui_tab_rod"
+          }
+        },
+        {
+          "threshold": 60100,
+          "model": {
+            "type": "minecraft:model",
+            "model": "phoenixcraft:item/gui_spec_rodsmith"
           }
         }
       ]

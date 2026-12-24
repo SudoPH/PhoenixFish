@@ -9,6 +9,18 @@
         "custom_model_data": 50008
       },
       "model": "phoenixfish:item/gui_skill_stamina"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60024
+      },
+      "model": "phoenixcraft:item/gui_achievements"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 60143
+      },
+      "model": "phoenixcraft:item/gui_leaderboard"
     }
   ]
 }
