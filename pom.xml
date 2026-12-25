@@ -12,8 +12,8 @@
 
     <licenses>
         <license>
-            <name>MIT + NO CLAUDE License (MITNC-1.0)</name>
-            <url>https://github.com/the-shop/mitnc/blob/main/LICENSE</url>
+            <name>MIT + No Capture License (MITNC-1.1)</name>
+            <url>https://github.com/the-shop/mitnc/blob/v1.1/LICENSE</url>
             <distribution>repo</distribution>
         </license>
     </licenses>

@@ -10,7 +10,7 @@ A highly customizable, performance-focused fishing plugin for **Paper** and **Pu
 
 [![Latest release](https://img.shields.io/github/v/release/SudoPH/PhoenixFish?style=for-the-badge&color=38BDF8&label=Latest)](https://github.com/SudoPH/PhoenixFish/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/SudoPH/PhoenixFish/total?style=for-the-badge&color=22C55E&label=Downloads)](https://github.com/SudoPH/PhoenixFish/releases)
-[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg?style=for-the-badge)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg?style=for-the-badge)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20--%2026.3-62B47A?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-21%2B-ED8B00?style=flat-square)
@@ -960,9 +960,9 @@ Pull requests are also welcome.
 
 ## 📄 License
 
-[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
 
-PhoenixFish is **source-available**, not OSI-approved open source or FSF free software. It is licensed under the **MIT + NO CLAUDE License (MITNC-1.0)**, which grants MIT-style permissions to everyone except Anthropic, PBC and its affiliates. See the [`LICENSE`](https://github.com/SudoPH/PhoenixFish/blob/main/LICENSE) file for the complete license text.
+PhoenixFish is **source-available**, not OSI-approved open source or FSF free software. It is licensed under the **MIT + No Capture License (MITNC-1.1)** (`NC` means No Capture, not NonCommercial), which grants MIT-style permissions to everyone except Excluded Parties — labs that train on public knowledge and then restrict research or VIP-gate frontier models. See the [`LICENSE`](https://github.com/SudoPH/PhoenixFish/blob/main/LICENSE) file for the complete license text.
 
 <br>
 
