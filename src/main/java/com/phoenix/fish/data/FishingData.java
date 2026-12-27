@@ -148,7 +148,7 @@ public class FishingData {
         return discoveredFish.add(fishId);
     }
 
-    public int getSkillPoints() { return skillPoints; }
+    public synchronized int getSkillPoints() { return skillPoints; }
     public int getFastCatcher() { return fastCatcher; }
     public int getMasterHunter() { return masterHunter; }
     public int getDoubleCatch() { return doubleCatch; }
@@ -428,6 +428,28 @@ public class FishingData {
             this.bestStreak = temp.bestStreak;
         if (temp.mutationCount > 0)
             this.mutationCount += temp.mutationCount;
+    }
+
+    /**
+     * Returns the current level of a skill by its canonical skill ID.
+     *
+     * @param skill canonical skill ID ({@code fast}, {@code hunter},
+     *              {@code double}, {@code bait}, {@code big}, {@code lucky},
+     *              {@code stamina})
+     * @return the skill level, or {@code 0} for an unknown or null skill ID
+     */
+    public synchronized int getSkillLevel(String skill) {
+        if (skill == null) return 0;
+        return switch (skill) {
+            case "fast" -> fastCatcher;
+            case "hunter" -> masterHunter;
+            case "double" -> doubleCatch;
+            case "bait" -> luckyBait;
+            case "big" -> bigCatch;
+            case "lucky" -> luckyCast;
+            case "stamina" -> stamina;
+            default -> 0;
+        };
     }
 
     public synchronized boolean tryUpgradeSkill(String skill, int maxLevel) {

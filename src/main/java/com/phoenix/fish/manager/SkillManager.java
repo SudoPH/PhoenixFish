@@ -2,6 +2,8 @@ package com.phoenix.fish.manager;
 
 import com.phoenix.fish.PhoenixFish;
 import com.phoenix.fish.data.FishingData;
+import com.phoenix.fish.event.SkillUpgradeEvent;
+import com.phoenix.fish.util.SchedulerUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
@@ -370,9 +372,18 @@ public class SkillManager {
             return;
         }
 
+        int previousLevel = data.getSkillLevel(skill);
         boolean upgraded = data.tryUpgradeSkill(skill, maxLevel);
 
         if (upgraded) {
+            int newLevel = data.getSkillLevel(skill);
+            SkillUpgradeEvent event = new SkillUpgradeEvent(player, skill, previousLevel, newLevel);
+            if (SchedulerUtil.isEntityThread(player)) {
+                Bukkit.getPluginManager().callEvent(event);
+            } else {
+                SchedulerUtil.runPlayer(plugin, player,
+                        () -> Bukkit.getPluginManager().callEvent(event));
+            }
             player.playSound(player, Sound.ENTITY_PLAYER_LEVELUP, 0.5f, 1.5f);
             openMenu(player);
         } else if (data.getSkillPoints() <= 0) {

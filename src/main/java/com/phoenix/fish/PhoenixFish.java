@@ -17,6 +17,7 @@ import com.phoenix.fish.manager.database.MySQLManager;
 import com.phoenix.fish.manager.database.SQLiteManager;
 import com.phoenix.fish.model.CustomFish;
 import com.phoenix.fish.placeholder.PhoenixFishPlaceholder;
+import com.phoenix.fish.util.SchedulerUtil;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
@@ -117,8 +118,10 @@ public final class PhoenixFish extends JavaPlugin {
         registerCommands();
 
         // Tier-colored aura particles around held custom rods (config: rod-effects.*)
+        // v1.7.2 — per-player entity-scheduler timers (Paper + Folia safe).
         this.rodAuraTask = new com.phoenix.fish.task.RodAuraTask(this);
-        this.rodAuraTask.runTaskTimer(this, 20L, 2L);
+        Bukkit.getPluginManager().registerEvents(this.rodAuraTask, this);
+        this.rodAuraTask.start();
 
         this.api = new PhoenixFishAPI(this);
         Bukkit.getServicesManager().register(PhoenixFishAPI.class, this.api, this,
@@ -151,7 +154,7 @@ public final class PhoenixFish extends JavaPlugin {
         }
 
         if (rodAuraTask != null) {
-            rodAuraTask.cancel();
+            rodAuraTask.shutdown();
             rodAuraTask = null;
         }
 
@@ -207,7 +210,8 @@ public final class PhoenixFish extends JavaPlugin {
             }
         }
 
-        Bukkit.getScheduler().cancelTasks(this);
+        // Folia-safe: cancel tracked repeating timers + native scheduler tasks.
+        SchedulerUtil.cancelAll(this);
 
         instance = null;
     }
@@ -486,8 +490,9 @@ public final class PhoenixFish extends JavaPlugin {
         if (fishingListener != null && fishingListener.getItemFixer() != null) {
             try {
                 java.util.concurrent.atomic.AtomicInteger totalFixed = new java.util.concurrent.atomic.AtomicInteger(0);
-                org.bukkit.Bukkit.getScheduler().runTask(this, () -> {
-                    for (org.bukkit.entity.Player onlinePlayer : org.bukkit.Bukkit.getOnlinePlayers()) {
+                for (org.bukkit.entity.Player onlinePlayer : org.bukkit.Bukkit.getOnlinePlayers()) {
+                    // Each inventory is fixed on that player's own region/entity thread (Folia-safe).
+                    SchedulerUtil.runPlayer(this, onlinePlayer, () -> {
                         try {
                             int[] result = fishingListener.getItemFixer().fixInventory(onlinePlayer.getInventory());
                             if (result != null && result.length >= 2) {
@@ -495,12 +500,14 @@ public final class PhoenixFish extends JavaPlugin {
                                         + (result.length >= 3 ? result[2] : 0));
                             }
                         } catch (Throwable ignored) { }
-                    }
+                    });
+                }
+                SchedulerUtil.runGlobalDelayed(this, () -> {
                     if (totalFixed.get() > 0) {
                         getLogger().info("Inventory fix applied after reload: " + totalFixed.get()
                                 + " items updated across online players.");
                     }
-                });
+                }, 2L);
             } catch (Throwable ignored) { }
         }
 

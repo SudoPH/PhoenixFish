@@ -1,7 +1,10 @@
 package com.phoenix.fish.manager;
 
 import com.phoenix.fish.PhoenixFish;
+import com.phoenix.fish.event.ContractCompleteEvent;
 import com.phoenix.fish.model.CustomFish;
+import com.phoenix.fish.util.ContractMatcher;
+import com.phoenix.fish.util.SchedulerUtil;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -283,7 +286,7 @@ public class ContractManager {
                 amount, money, xp, items, iconMat, iconCmd);
     }
 
-    private Range parseRange(ConfigurationSection parent, String key, int defaultMin, int defaultMax) {
+    static Range parseRange(ConfigurationSection parent, String key, int defaultMin, int defaultMax) {
         if (parent == null || !parent.contains(key)) {
             return new Range(defaultMin, defaultMax);
         }
@@ -600,6 +603,18 @@ public class ContractManager {
         return java.time.LocalDate.now().toString();
     }
 
+    /**
+     * Read-only snapshot of a player's current contracts (for placeholders,
+     * GUIs and API consumers). Returns an empty list when contracts are
+     * disabled or the player has no active contracts.
+     *
+     * <p>Alias of {@link #getActiveContracts(UUID)} retained for internal
+     * PlaceholderAPI consumers.</p>
+     */
+    public List<Contract> getContracts(UUID uuid) {
+        return getActiveContracts(uuid);
+    }
+
     // =====================================================================
     //  Catch processing
     // =====================================================================
@@ -645,6 +660,13 @@ public class ContractManager {
                 updated = true;
 
                 if (updated2.isCompleted()) {
+                    ContractCompleteEvent event = new ContractCompleteEvent(player, updated2);
+                    if (SchedulerUtil.isEntityThread(player)) {
+                        Bukkit.getPluginManager().callEvent(event);
+                    } else {
+                        SchedulerUtil.runPlayer(plugin, player,
+                                () -> Bukkit.getPluginManager().callEvent(event));
+                    }
                     player.sendMessage(miniMessage.deserialize(
                             "<green><bold>✔ Contract Complete!</bold></green> <white>"
                                     + updated2.displayName() + " <dark_gray>— <gray>Click to claim in /pf contracts"));
@@ -657,38 +679,8 @@ public class ContractManager {
     }
 
     private boolean matchesContract(Contract c, String fishId, int fishRarity, double weight) {
-        if (c.claimed() || c.isCompleted()) return false;
-        switch (c.targetType()) {
-            case ANY:
-                return true;
-            case ANY_RARITY:
-                int targetRarity = parseRarityValue(c.targetValue());
-                return targetRarity > 0 && fishRarity == targetRarity;
-            case FISH_ID:
-                return c.targetValue().equalsIgnoreCase(fishId);
-            case WEIGHT_MILESTONE:
-                double threshold = parseDouble(c.targetValue(), 0.0);
-                return weight >= threshold;
-            default:
-                return false;
-        }
-    }
-
-    private int parseRarityValue(String value) {
-        if (value == null) return -1;
-        return switch (value.toLowerCase(Locale.ROOT)) {
-            case "common", "1" -> 1;
-            case "uncommon", "2" -> 2;
-            case "rare", "3" -> 3;
-            case "epic", "4" -> 4;
-            case "legendary", "5" -> 5;
-            default -> -1;
-        };
-    }
-
-    private double parseDouble(String s, double fallback) {
-        try { return Double.parseDouble(s.trim()); }
-        catch (Exception e) { return fallback; }
+        return ContractMatcher.matches(c.targetType(), c.targetValue(), fishId, fishRarity,
+                weight, c.claimed(), c.isCompleted());
     }
 
     // =====================================================================
@@ -993,6 +985,26 @@ public class ContractManager {
     // =====================================================================
 
     public void shutdown() { save(); }
+
+    /**
+     * Returns an immutable snapshot of the player's currently rolled contracts.
+     * The returned list never exposes the manager's internal mutable list.
+     *
+     * @param uuid the player's UUID
+     * @return an unmodifiable snapshot, or an empty list if contracts are
+     *         disabled, the player has no contracts or {@code uuid} is {@code null}
+     * @since 1.7.2
+     */
+    public synchronized List<Contract> getActiveContracts(UUID uuid) {
+        if (!enabled || uuid == null) return List.of();
+        List<Contract> contracts = activeContracts.get(uuid);
+        if (contracts == null || contracts.isEmpty()) return List.of();
+        try {
+            return List.copyOf(new ArrayList<>(contracts));
+        } catch (RuntimeException ex) {
+            return List.of();
+        }
+    }
 
     public void clear(UUID uuid) {
         activeContracts.remove(uuid);

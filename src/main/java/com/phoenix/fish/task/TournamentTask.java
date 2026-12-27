@@ -1,9 +1,14 @@
 package com.phoenix.fish.task;
 
 import com.phoenix.fish.PhoenixFish;
-import org.bukkit.scheduler.BukkitRunnable;
 
-public class TournamentTask extends BukkitRunnable {
+/**
+ * One-second heartbeat of an active tournament. No longer extends
+ * BukkitRunnable — {@code TournamentManager} drives it through
+ * {@link com.phoenix.fish.util.SchedulerUtil} so it works on both Paper and
+ * Folia (global region scheduler).
+ */
+public class TournamentTask {
 
     private final PhoenixFish plugin;
     private final double totalSeconds;
@@ -15,17 +20,20 @@ public class TournamentTask extends BukkitRunnable {
         this.secondsLeft = minutes * 60;
     }
 
-    @Override
-    public void run() {
+    /**
+     * Advance one second.
+     *
+     * @return true when the tournament is still running, false when it ended
+     *         (the manager cancels its task handle on false)
+     */
+    public boolean tick() {
         if (!plugin.getTournamentManager().isActive()) {
-            cancel();
-            return;
+            return false;
         }
 
         if (secondsLeft <= 0) {
             plugin.getTournamentManager().stop(true);
-            cancel();
-            return;
+            return false;
         }
 
         secondsLeft--;
@@ -37,20 +45,13 @@ public class TournamentTask extends BukkitRunnable {
                 bossBar.setProgress(Math.max(0.0, Math.min(1.0, progress)));
             }
         }
+        return true;
     }
 
-    // =========================================================================
-    // FEATURE #11: PAPI için kalan süre getter'ı.
-    //
-    // %phoenixfish_tournament_time_left% placeholder'ı TournamentManager'ın
-    // getTimeLeftSeconds() metodundan geliyor, o da bu metodu çağırıyor.
-    //
-    // Volatile olarak işaretli çünkü:
-    //   - TournamentTask.run() main thread'de çalışır (BukkitRunnable)
-    //   - getSecondsLeft() PAPI üzerinden herhangi bir thread'den çağrılabilir
-    //   - Volatile, bir thread'in yazdığı değerin diğer thread'ler tarafından
-    //     görülmesini garanti eder (visibility)
-    // =========================================================================
+    /**
+     * Remaining seconds; volatile because the task runs on the server's
+     * global/main thread while PlaceholderAPI may read it from another thread.
+     */
     public int getSecondsLeft() {
         return secondsLeft;
     }

@@ -8,6 +8,7 @@ import com.phoenix.fish.manager.ItemFixer;
 import com.phoenix.fish.minigame.MinigameTask;
 import com.phoenix.fish.model.CustomFish;
 import com.phoenix.fish.util.FishRewardHelper;
+import com.phoenix.fish.util.SchedulerUtil;
 import com.phoenix.fish.util.SoundUtils;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
@@ -323,7 +324,7 @@ public class FishingListener implements Listener {
                 plugin.getBaitManager().clearBaitFromRod(rodItem);
                 player.sendActionBar(plugin.getMessageManager().getMessage("bait_bound_depleted", false));
             }
-            Bukkit.getScheduler().runTask(plugin, player::updateInventory);
+            SchedulerUtil.runPlayer(plugin, player, player::updateInventory);
             SoundUtils.playFromConfig(plugin, player, "sounds.bait_consume",
                     Sound.ENTITY_ITEM_PICKUP, 0.5f, 1.5f);
             return;
@@ -347,7 +348,7 @@ public class FishingListener implements Listener {
         // v1.9.1 — Schedule an inventory update one tick later to avoid
         // client/server desync (Paper-recommended pattern for inventory
         // mutation inside event handlers).
-        Bukkit.getScheduler().runTask(plugin, player::updateInventory);
+        SchedulerUtil.runPlayer(plugin, player, player::updateInventory);
 
         SoundUtils.playFromConfig(plugin, player, "sounds.bait_consume",
                 Sound.ENTITY_ITEM_PICKUP, 0.5f, 1.5f);
@@ -470,7 +471,7 @@ public class FishingListener implements Listener {
                         bm.clearBaitFromRod(item);
                         event.setCancelled(true);
                         player.sendMessage(plugin.getMessageManager().getMessage("bait_unequipped", false));
-                        Bukkit.getScheduler().runTask(plugin, player::updateInventory);
+                        SchedulerUtil.runPlayer(plugin, player, player::updateInventory);
                     } else {
                         // Try to equip from off-hand
                         ItemStack offHand = player.getInventory().getItemInOffHand();
@@ -481,7 +482,7 @@ public class FishingListener implements Listener {
                                 event.setCancelled(true);
                                 player.sendMessage(plugin.getMessageManager().getMessage("bait_equipped", false,
                                         Map.of("%bait%", offHandBait.id())));
-                                Bukkit.getScheduler().runTask(plugin, player::updateInventory);
+                                SchedulerUtil.runPlayer(plugin, player, player::updateInventory);
                             }
                         }
                     }
@@ -505,7 +506,7 @@ public class FishingListener implements Listener {
                         // H-18 FIX: calling updateInventory() inside PlayerInteractEvent is a known
                         // client/server desync source per Paper docs. Schedule it one tick later
                         // so the event completes first, then refresh.
-                        Bukkit.getScheduler().runTask(plugin, player::updateInventory);
+                        SchedulerUtil.runPlayer(plugin, player, player::updateInventory);
                     }
                 }
             }

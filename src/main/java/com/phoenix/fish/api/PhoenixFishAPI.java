@@ -4,9 +4,12 @@ import com.phoenix.fish.PhoenixFish;
 import com.phoenix.fish.data.FishingData;
 import com.phoenix.fish.event.FishCaughtEvent;
 import com.phoenix.fish.event.FishSellEvent;
+import com.phoenix.fish.manager.ContractManager;
 import com.phoenix.fish.manager.CraftingManager;
 import com.phoenix.fish.manager.FishManager;
 import com.phoenix.fish.manager.ItemFixer;
+import com.phoenix.fish.manager.SeasonManager;
+import com.phoenix.fish.manager.SkillManager;
 import com.phoenix.fish.model.CustomFish;
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
@@ -16,7 +19,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class PhoenixFishAPI {
@@ -96,6 +102,224 @@ public class PhoenixFishAPI {
             return;
         FishSellEvent event = new FishSellEvent(player, amount, fishCount);
         Bukkit.getPluginManager().callEvent(event);
+    }
+
+    // =====================================================================
+    //  Minigame API (1.7.2)
+    // =====================================================================
+
+    /**
+     * Returns whether the player currently has an active PhoenixFish
+     * minigame running. The check is read-only and safe to call from any
+     * thread.
+     *
+     * @param uuid the player's UUID, may be {@code null}
+     * @return {@code true} if an active minigame exists for the player
+     * @since 1.7.2
+     */
+    public boolean isInMinigame(UUID uuid) {
+        if (uuid == null || plugin.getFishingListener() == null) {
+            return false;
+        }
+        return plugin.getFishingListener().getActiveMinigames().containsKey(uuid);
+    }
+
+    // =====================================================================
+    //  Skill API (1.7.2)
+    // =====================================================================
+
+    /**
+     * Returns whether the skill system is enabled and active.
+     *
+     * @return {@code true} if the skill system can be used
+     * @since 1.7.2
+     */
+    public boolean isSkillsEnabled() {
+        return plugin.getSkillManager() != null && plugin.getSkillManager().isSystemEnabled();
+    }
+
+    /**
+     * Returns all canonical skill IDs in GUI order.
+     *
+     * @return an unmodifiable list of skill IDs ({@code fast}, {@code hunter},
+     *         {@code double}, {@code bait}, {@code big}, {@code lucky},
+     *         {@code stamina})
+     * @since 1.7.2
+     */
+    public List<String> getSkillIds() {
+        return SkillManager.getAllSkillIds();
+    }
+
+    /**
+     * Returns the configured maximum level for every skill.
+     *
+     * @return the maximum skill level, or {@code 0} if the skill manager is unavailable
+     * @since 1.7.2
+     */
+    public int getMaxSkillLevel() {
+        SkillManager manager = plugin.getSkillManager();
+        return manager != null ? manager.getMaxLevel() : 0;
+    }
+
+    /**
+     * Returns whether an individual skill is enabled in the current config.
+     *
+     * @param skillId a canonical skill ID
+     * @return {@code true} if the skill is enabled and active
+     * @since 1.7.2
+     */
+    public boolean isSkillEnabled(String skillId) {
+        SkillManager manager = plugin.getSkillManager();
+        return manager != null && manager.isSkillEnabled(skillId);
+    }
+
+    /**
+     * Returns the current level of a skill for a player.
+     *
+     * @param uuid    the player's UUID, may be {@code null}
+     * @param skillId a canonical skill ID
+     * @return the skill level, or {@code 0} if the player or skill is unknown
+     * @since 1.7.2
+     */
+    public int getSkillLevel(UUID uuid, String skillId) {
+        if (uuid == null || skillId == null || plugin.getCacheManager() == null) {
+            return 0;
+        }
+        FishingData data = plugin.getCacheManager().getData(uuid);
+        return data != null ? data.getSkillLevel(skillId) : 0;
+    }
+
+    /**
+     * Returns the unspent skill points of a player.
+     *
+     * @param uuid the player's UUID, may be {@code null}
+     * @return the number of unspent skill points, or {@code 0} if unavailable
+     * @since 1.7.2
+     */
+    public int getSkillPoints(UUID uuid) {
+        if (uuid == null || plugin.getCacheManager() == null) {
+            return 0;
+        }
+        FishingData data = plugin.getCacheManager().getData(uuid);
+        return data != null ? data.getSkillPoints() : 0;
+    }
+
+    // =====================================================================
+    //  Contract API (1.7.2)
+    // =====================================================================
+
+    /**
+     * Returns whether the daily contract system is enabled.
+     *
+     * @return {@code true} if contracts are enabled
+     * @since 1.7.2
+     */
+    public boolean isContractsEnabled() {
+        ContractManager manager = plugin.getContractManager();
+        return manager != null && manager.isEnabled();
+    }
+
+    /**
+     * Returns an immutable snapshot of the player's currently rolled daily
+     * contracts. Contracts are rolled on first open/login of the day; this
+     * method does not roll new contracts as a side effect.
+     *
+     * @param uuid the player's UUID, may be {@code null}
+     * @return an unmodifiable list of the player's contracts, never {@code null}
+     * @since 1.7.2
+     */
+    public List<ContractManager.Contract> getActiveContracts(UUID uuid) {
+        ContractManager manager = plugin.getContractManager();
+        if (manager == null || !manager.isEnabled()) {
+            return List.of();
+        }
+        return manager.getActiveContracts(uuid);
+    }
+
+    /**
+     * Returns how many of the player's contracts are completed and waiting
+     * to be claimed.
+     *
+     * @param uuid the player's UUID, may be {@code null}
+     * @return the number of claimable contracts
+     * @since 1.7.2
+     */
+    public int getClaimableContractCount(UUID uuid) {
+        int count = 0;
+        for (ContractManager.Contract contract : getActiveContracts(uuid)) {
+            if (contract.isCompleted() && !contract.claimed()) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    // =====================================================================
+    //  Season API (1.7.2)
+    // =====================================================================
+
+    /**
+     * Returns whether the fishing season system is enabled.
+     *
+     * @return {@code true} if seasons are enabled
+     * @since 1.7.2
+     */
+    public boolean isSeasonsEnabled() {
+        SeasonManager manager = plugin.getSeasonManager();
+        return manager != null && manager.isEnabled();
+    }
+
+    /**
+     * Returns the number of the current season.
+     *
+     * @return the current season number, or {@code 0} if seasons are unavailable
+     * @since 1.7.2
+     */
+    public int getSeasonNumber() {
+        SeasonManager manager = plugin.getSeasonManager();
+        return manager != null ? manager.getSeasonNumber() : 0;
+    }
+
+    /**
+     * Returns a player's score in the current season.
+     *
+     * @param uuid the player's UUID, may be {@code null}
+     * @return the current season score, or {@code 0} if unavailable
+     * @since 1.7.2
+     */
+    public int getSeasonScore(UUID uuid) {
+        if (uuid == null) {
+            return 0;
+        }
+        SeasonManager manager = plugin.getSeasonManager();
+        return manager != null ? manager.getScore(uuid) : 0;
+    }
+
+    /**
+     * Returns an immutable snapshot of the current season leaderboard ordered
+     * from highest to lowest score.
+     *
+     * @return an unmodifiable map of player UUID to score, never {@code null}
+     * @since 1.7.2
+     */
+    public Map<UUID, Integer> getSeasonLeaderboard() {
+        SeasonManager manager = plugin.getSeasonManager();
+        if (manager == null) {
+            return Collections.emptyMap();
+        }
+        return Collections.unmodifiableMap(new LinkedHashMap<>(manager.getLeaderboard()));
+    }
+
+    /**
+     * Returns the remaining time of the current season.
+     *
+     * @return remaining milliseconds, {@code 0} if the season has ended or
+     *         seasons are unavailable
+     * @since 1.7.2
+     */
+    public long getSeasonTimeRemainingMillis() {
+        SeasonManager manager = plugin.getSeasonManager();
+        return manager != null ? manager.getTimeRemaining() : 0L;
     }
 
     // =====================================================================

@@ -8,7 +8,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.scheduler.BukkitRunnable;
+import com.phoenix.fish.util.SchedulerUtil;
 
 import java.util.Collection;
 import java.util.Map;
@@ -24,7 +24,7 @@ public class CacheManager implements Listener {
     private final ConcurrentHashMap<UUID, FishingData> playerCache;
     private final AtomicLong sessionIdCounter = new AtomicLong(0);
     private final Map<UUID, Long> sessionGenerations = new ConcurrentHashMap<>();
-    private BukkitRunnable autoSaveTask;
+    private SchedulerUtil.TaskHandle autoSaveTask;
 
     public CacheManager(PhoenixFish plugin) {
         this.plugin = plugin;
@@ -52,23 +52,19 @@ public class CacheManager implements Listener {
             autoSaveTask.cancel();
         }
 
-        autoSaveTask = new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (plugin.getDatabase() == null)
-                    return;
-                Collection<FishingData> savable = getSavableData();
-                if (savable.isEmpty())
-                    return;
+        autoSaveTask = SchedulerUtil.runAsyncTimer(plugin, () -> {
+            if (plugin.getDatabase() == null)
+                return;
+            Collection<FishingData> savable = getSavableData();
+            if (savable.isEmpty())
+                return;
 
-                plugin.getDatabase().batchSave(savable);
+            plugin.getDatabase().batchSave(savable);
 
-                String message = plugin.getMessageManager().getPlainMessage("console_autosave");
-                message = message.replace("%players%", String.valueOf(savable.size()));
-                plugin.getLogger().info(message);
-            }
-        };
-        autoSaveTask.runTaskTimerAsynchronously(plugin, 1200L, 6000L);
+            String message = plugin.getMessageManager().getPlainMessage("console_autosave");
+            message = message.replace("%players%", String.valueOf(savable.size()));
+            plugin.getLogger().info(message);
+        }, 1200L, 6000L);
     }
 
     public void shutdown() {

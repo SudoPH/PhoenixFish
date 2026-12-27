@@ -2,18 +2,23 @@ package com.phoenix.fish.minigame;
 
 import com.phoenix.fish.PhoenixFish;
 import com.phoenix.fish.data.FishingData;
+import com.phoenix.fish.event.MinigameEndEvent;
+import com.phoenix.fish.event.MinigameStartEvent;
 import com.phoenix.fish.manager.BaitManager;
 import com.phoenix.fish.model.CustomFish;
 import com.phoenix.fish.util.FishRewardHelper;
-import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+import com.phoenix.fish.util.MinigameMath;
+import com.phoenix.fish.util.SchedulerUtil;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
+import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * PhoenixFish minigame — balık tutma döngüsü.
@@ -65,7 +70,9 @@ public class MinigameTask {
     private final double effectiveFishFightStrength;
     private final double effectiveTensionCap;
 
-    private volatile ScheduledTask task;
+    private volatile SchedulerUtil.TaskHandle task;
+    private volatile boolean started;
+    private final AtomicBoolean endEventFired = new AtomicBoolean(false);
 
     private static final TextColor PROGRESS_COLOR = TextColor.color(0x2ECC71);
     private static final TextColor PROGRESS_EMPTY = TextColor.color(0x3B4A5A);
@@ -211,9 +218,21 @@ public class MinigameTask {
     }
 
     public void start() {
-        this.task = player.getScheduler().runAtFixedRate(plugin, t -> {
+        if (!SchedulerUtil.isEntityThread(player)) {
+            // Ensure the start event and timer run on the player's own region thread.
+            SchedulerUtil.runPlayer(plugin, player, this::start, this::stopAndRemove);
+            return;
+        }
+        MinigameStartEvent startEvent = new MinigameStartEvent(player, fish);
+        Bukkit.getPluginManager().callEvent(startEvent);
+        if (startEvent.isCancelled()) {
+            stopAndRemove();
+            return;
+        }
+        started = true;
+        this.task = SchedulerUtil.runPlayerTimer(plugin, player, () -> {
             if (!player.isOnline() || player.isDead()) {
-                cancel();
+                finish(false, MinigameEndEvent.Reason.PLAYER_UNAVAILABLE);
                 return;
             }
             // C-12 FIX: any exception in updateMinigame used to silently kill the scheduled task
@@ -226,33 +245,38 @@ public class MinigameTask {
                 plugin.getLogger().severe("MinigameTask crashed for " + player.getName()
                         + ": " + ex.getMessage());
                 try {
-                    cancel();
+                    finish(false, MinigameEndEvent.Reason.ERROR);
                 } catch (Throwable cleanupEx) {
                     plugin.getLogger().severe("MinigameTask cleanup also failed for "
                             + player.getName() + ": " + cleanupEx.getMessage());
-                    plugin.getFishingListener().removeMinigame(player.getUniqueId());
+                    stopAndRemove();
                 }
             }
-        }, null, 1L, 2L);
+        }, 1L, 2L);
+        if (this.task == null) {
+            finish(false, MinigameEndEvent.Reason.PLAYER_UNAVAILABLE);
+        }
     }
 
     private void updateMinigame() {
         boolean isPulling = (System.currentTimeMillis() - session.getLastPullTick()) < 300;
 
-        int playerBarCenter = session.getPlayerBarCenter() + (isPulling ? 1 : -1);
-        playerBarCenter = Math.max(0, Math.min(areaWidth, playerBarCenter));
+        int playerBarCenter = MinigameMath.nextPlayerBarCenter(
+                session.getPlayerBarCenter(), isPulling, areaWidth);
 
         int fishPos = session.getFishPosition();
-        if (ThreadLocalRandom.current().nextDouble() < effectiveFishMoveChance) {
-            fishPos += (ThreadLocalRandom.current().nextBoolean() ? fishMoveDistance : -fishMoveDistance);
+        boolean fishMoves = ThreadLocalRandom.current().nextDouble() < effectiveFishMoveChance;
+        if (fishMoves) {
+            fishPos = MinigameMath.nextFishPosition(fishPos, true, fishMoveDistance,
+                    ThreadLocalRandom.current().nextBoolean(), areaWidth);
+        } else {
+            fishPos = MinigameMath.clampPosition(fishPos, areaWidth);
         }
-        fishPos = Math.max(0, Math.min(areaWidth, fishPos));
 
         double progress = session.getProgress();
         double tension = session.getTension();
 
-        int distance = Math.abs(playerBarCenter - fishPos);
-        boolean isHitting = distance <= effectiveRodWidth;
+        boolean isHitting = MinigameMath.isHitting(playerBarCenter, fishPos, effectiveRodWidth);
 
         // v1.3.5 — Fast Catcher per-level değeri artık config'den okunur
         // (default 0.5 — eski hardcoded değer). xp-system kapalıysa uygulanmaz.
@@ -266,17 +290,10 @@ public class MinigameTask {
             }
         }
 
-        if (isHitting) {
-            progress += actualProgressRate;
-            tension -= tensionDecreaseRate;
-        } else {
-            // v1.3.5 — Effective fight strength: fish.fightStrength × rarity × (1 - bait reduction)
-            tension += (effectiveTensionIncreaseRate * effectiveFishFightStrength);
-        }
-
-        progress = Math.max(0, Math.min(100, progress));
+        progress = MinigameMath.nextProgress(progress, isHitting, actualProgressRate);
         // v1.3.5 — tension cap nadirlik bazlı (epik balıklarda daha düşük)
-        tension = Math.max(0, Math.min(effectiveTensionCap, tension));
+        tension = MinigameMath.nextTension(tension, isHitting, tensionDecreaseRate,
+                effectiveTensionIncreaseRate, effectiveFishFightStrength, effectiveTensionCap);
 
         session.setPlayerBarCenter(playerBarCenter);
         session.setFishPosition(fishPos);
@@ -296,10 +313,13 @@ public class MinigameTask {
         player.sendActionBar(ui);
 
         if (progress >= 100.0) {
-            cancel();
-            handleWin();
+            stopAndRemove();
+            boolean caught = handleWin();
+            fireEndEvent(caught, caught
+                    ? MinigameEndEvent.Reason.COMPLETED
+                    : MinigameEndEvent.Reason.ABORTED);
         } else if (tension >= effectiveTensionCap) {
-            cancel();
+            finish(false, MinigameEndEvent.Reason.TENSION_FAILED);
             player.sendActionBar(plugin.getMessageManager().getMessage("minigame_lose", false));
         }
     }
@@ -343,7 +363,7 @@ public class MinigameTask {
         return game;
     }
 
-    private void handleWin() {
+    private boolean handleWin() {
         if (plugin.getFishingModeManager().isVanillaMode(player)) {
             // M-7 FIX: previously silent. Player finished the minigame and got nothing + no message.
             // Tell them their catch was aborted because they switched to vanilla mode mid-minigame.
@@ -351,16 +371,57 @@ public class MinigameTask {
             plugin.getLogger().warning(
                     "MinigameTask.handleWin() aborted: player " + player.getName()
                             + " is now in VANILLA fishing mode (cancelled mid-minigame).");
-            return;
+            return false;
         }
 
         FishRewardHelper.awardCatch(plugin, player, fish, FishRewardHelper.CatchSource.MINIGAME);
+        return true;
     }
 
-    public void cancel() {
-        if (task != null && !task.isCancelled()) {
-            task.cancel();
+    /**
+     * Stops the scheduled minigame and removes it from the active map.
+     * Does not fire {@link MinigameEndEvent}.
+     */
+    private void stopAndRemove() {
+        SchedulerUtil.TaskHandle currentTask = this.task;
+        if (currentTask != null && !currentTask.isCancelled()) {
+            try {
+                currentTask.cancel();
+            } catch (Throwable ignored) { }
         }
-        plugin.getFishingListener().removeMinigame(player.getUniqueId());
+        if (plugin.getFishingListener() != null) {
+            plugin.getFishingListener().removeMinigame(player.getUniqueId());
+        }
+    }
+
+    /**
+     * Stops the minigame and fires a single {@link MinigameEndEvent}.
+     */
+    private void finish(boolean success, MinigameEndEvent.Reason reason) {
+        stopAndRemove();
+        fireEndEvent(success, reason);
+    }
+
+    private void fireEndEvent(boolean success, MinigameEndEvent.Reason reason) {
+        if (!started || !endEventFired.compareAndSet(false, true)) {
+            return;
+        }
+        MinigameEndEvent event = new MinigameEndEvent(
+                player, fish, success, reason, session.getProgress(), session.getTension());
+        if (SchedulerUtil.isEntityThread(player)) {
+            Bukkit.getPluginManager().callEvent(event);
+        } else {
+            // External cancel from a global/async thread: deliver on the player's region.
+            SchedulerUtil.runPlayer(plugin, player, () -> Bukkit.getPluginManager().callEvent(event));
+        }
+    }
+
+    /**
+     * Cancels the minigame without awarding a fish.
+     * Fires {@link MinigameEndEvent} with {@link MinigameEndEvent.Reason#CANCELLED}
+     * if the minigame had started and has not already ended.
+     */
+    public void cancel() {
+        finish(false, MinigameEndEvent.Reason.CANCELLED);
     }
 }

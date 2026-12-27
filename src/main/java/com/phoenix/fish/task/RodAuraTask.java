@@ -2,16 +2,22 @@ package com.phoenix.fish.task;
 
 import com.phoenix.fish.PhoenixFish;
 import com.phoenix.fish.manager.ItemFixer;
+import com.phoenix.fish.util.SchedulerUtil;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -20,8 +26,12 @@ import java.util.regex.Pattern;
  * PhoenixFish rod. Enhanced rods get a stronger dust trail plus enchant
  * particles. Everything is driven by the {@code rod-effects} config section
  * and is re-read live, so /pf reload applies changes without a restart.
+ *
+ * <p>v1.7.2 — Folia support: one entity-scheduler timer per online player
+ * (instead of a single global BukkitRunnable iterating all players), so
+ * inventory/particle access always happens on the player's own region thread.</p>
  */
-public class RodAuraTask extends BukkitRunnable {
+public class RodAuraTask implements Listener {
 
     private static final Pattern HEX_COLOR = Pattern.compile("<#([0-9A-Fa-f]{6})>");
     private static final Pattern TAG_COLOR = Pattern.compile("<([a-zA-Z_]+)>");
@@ -44,49 +54,76 @@ public class RodAuraTask extends BukkitRunnable {
     );
 
     private final PhoenixFish plugin;
-    private int tickCounter;
+    private final Map<UUID, SchedulerUtil.TaskHandle> tasks = new ConcurrentHashMap<>();
+    private final Map<UUID, Integer> tickCounters = new ConcurrentHashMap<>();
 
     public RodAuraTask(PhoenixFish plugin) {
         this.plugin = plugin;
     }
 
-    @Override
-    public void run() {
-        if (!plugin.getConfig().getBoolean("rod-effects.enabled", true)) {
-            return;
+    /** Start per-player aura timers for every online player. */
+    public void start() {
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            startFor(player);
         }
+    }
+
+    private void startFor(Player player) {
+        if (player == null) return;
+        stopFor(player.getUniqueId());
+        SchedulerUtil.TaskHandle handle = SchedulerUtil.runPlayerTimer(plugin, player,
+                () -> tick(player), 20L, 2L);
+        if (handle != null) tasks.put(player.getUniqueId(), handle);
+    }
+
+    private void stopFor(UUID uuid) {
+        SchedulerUtil.TaskHandle old = tasks.remove(uuid);
+        tickCounters.remove(uuid);
+        if (old != null) {
+            try { old.cancel(); } catch (Throwable ignored) { }
+        }
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        startFor(event.getPlayer());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        stopFor(event.getPlayer().getUniqueId());
+    }
+
+    private void tick(Player player) {
+        if (player == null || !player.isOnline()) return;
+        if (!plugin.getConfig().getBoolean("rod-effects.enabled", true)) return;
         int interval = Math.max(2, plugin.getConfig().getInt("rod-effects.interval-ticks", 8));
-        tickCounter++;
-        if (tickCounter % interval != 0) {
+        int counter = tickCounters.merge(player.getUniqueId(), 1, Integer::sum);
+        if (counter % interval != 0) {
             return;
         }
+
         ItemFixer fixer = plugin.getFishingListener() != null
                 ? plugin.getFishingListener().getItemFixer() : null;
-        if (fixer == null) {
-            return;
-        }
+        if (fixer == null) return;
+
+        ItemStack hand = player.getInventory().getItemInMainHand();
+        if (hand == null || hand.getType().isAir()) return;
+        ConfigurationSection rodSec = fixer.findRodByItem(hand);
+        if (rodSec == null || rodSec.getInt("custom-model-data", 0) <= 0) return;
+
         int baseParticles = Math.max(1, plugin.getConfig().getInt("rod-effects.particles", 3));
         int enhancedMultiplier = Math.max(1, plugin.getConfig().getInt("rod-effects.enhanced-multiplier", 2));
 
-        for (Player player : plugin.getServer().getOnlinePlayers()) {
-            ItemStack hand = player.getInventory().getItemInMainHand();
-            if (hand == null || hand.getType().isAir()) {
-                continue;
-            }
-            ConfigurationSection rodSec = fixer.findRodByItem(hand);
-            if (rodSec == null || rodSec.getInt("custom-model-data", 0) <= 0) {
-                continue;
-            }
-            String rodId = rodSec.getName() == null ? "" : rodSec.getName().toLowerCase(Locale.ROOT);
-            boolean enhanced = rodId.startsWith("enhanced_");
-            Color color = auraColor(rodSec.getString("display-name", ""));
-            int count = baseParticles * (enhanced ? enhancedMultiplier : 1);
-            Particle.DustOptions dust = new Particle.DustOptions(color, enhanced ? 1.1f : 0.8f);
-            Location center = player.getLocation().add(0, 1.0, 0);
-            player.getWorld().spawnParticle(Particle.DUST, center, count, 0.35, 0.45, 0.35, 0.0, dust);
-            if (enhanced) {
-                player.getWorld().spawnParticle(Particle.ENCHANT, center, 1, 0.4, 0.5, 0.4, 0.8);
-            }
+        String rodId = rodSec.getName() == null ? "" : rodSec.getName().toLowerCase(Locale.ROOT);
+        boolean enhanced = rodId.startsWith("enhanced_");
+        Color color = auraColor(rodSec.getString("display-name", ""));
+        int count = baseParticles * (enhanced ? enhancedMultiplier : 1);
+        Particle.DustOptions dust = new Particle.DustOptions(color, enhanced ? 1.1f : 0.8f);
+        Location center = player.getLocation().add(0, 1.0, 0);
+        player.getWorld().spawnParticle(Particle.DUST, center, count, 0.35, 0.45, 0.35, 0.0, dust);
+        if (enhanced) {
+            player.getWorld().spawnParticle(Particle.ENCHANT, center, 1, 0.4, 0.5, 0.4, 0.8);
         }
     }
 
@@ -106,5 +143,14 @@ public class RodAuraTask extends BukkitRunnable {
             }
         }
         return Color.fromRGB(0xFFCE4A);
+    }
+
+    /** Cancel all per-player aura timers (plugin disable). */
+    public void shutdown() {
+        for (UUID uuid : tasks.keySet().toArray(new UUID[0])) {
+            stopFor(uuid);
+        }
+        tasks.clear();
+        tickCounters.clear();
     }
 }

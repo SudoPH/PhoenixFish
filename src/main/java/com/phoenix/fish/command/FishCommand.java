@@ -8,6 +8,7 @@ import com.phoenix.fish.manager.ItemUtils;
 import com.phoenix.fish.manager.MessageManager;
 import com.phoenix.fish.manager.TournamentManager;
 import com.phoenix.fish.task.ContainerFixTask;
+import com.phoenix.fish.util.SchedulerUtil;
 import com.phoenix.fish.util.SoundUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -21,7 +22,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -468,7 +468,7 @@ public class FishCommand implements CommandExecutor {
         }
 
         plugin.getConfig().set("tournament.rewards." + rank + ".item", base64);
-        Bukkit.getScheduler().runTask(plugin, plugin::saveConfig);
+        SchedulerUtil.runGlobal(plugin, plugin::saveConfig);
 
         Map<String, String> ph = Map.of("%rank%", String.valueOf(rank));
         player.sendMessage(plugin.getMessageManager().getMessage("addreward_success", true, ph));
@@ -506,57 +506,59 @@ public class FishCommand implements CommandExecutor {
         player.sendMessage(plugin.getMessageManager().getMessage("fixall_start", true, startPh));
         player.sendMessage(plugin.getMessageManager().getMessage("fixall_offline_note", true));
 
-        new BukkitRunnable() {
-            int totalRods = 0, totalBaits = 0, totalFish = 0, playerCount = 0;
-            final List<Player> players = new ArrayList<>(plugin.getServer().getOnlinePlayers());
-            int index = 0;
+        // Folia-safe: every player's inventory/ender chest is fixed on that
+        // player's own entity/region scheduler. On Paper this just runs on the
+        // main thread. Container scan starts afterwards on the global thread.
+        List<Player> players = new ArrayList<>(plugin.getServer().getOnlinePlayers());
+        java.util.concurrent.atomic.AtomicInteger remaining =
+                new java.util.concurrent.atomic.AtomicInteger(players.size());
+        java.util.concurrent.atomic.AtomicInteger totalRods = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger totalBaits = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger totalFish = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger playerCount = new java.util.concurrent.atomic.AtomicInteger();
 
-            @Override
-            public void run() {
-                int processed = 0;
-                while (processed < 5 && index < players.size()) {
-                    Player online = players.get(index);
-                    try {
-                        if (!online.isOnline()) {
-                            index++;
-                            processed++;
-                            continue;
-                        }
+        Runnable finishOnline = () -> SchedulerUtil.runGlobal(plugin, () -> {
+            Map<String, String> onlinePh = Map.of(
+                    "%players%", String.valueOf(playerCount.get()),
+                    "%rods%", String.valueOf(totalRods.get()),
+                    "%baits%", String.valueOf(totalBaits.get()),
+                    "%fish%", String.valueOf(totalFish.get()));
+            player.sendMessage(plugin.getMessageManager().getMessage("fixall_done_online", true, onlinePh));
+            try {
+                task.start();
+            } catch (Exception ex) {
+                plugin.getLogger().severe("fixall: failed to start ContainerFixTask: " + ex.getMessage());
+                player.sendMessage(plugin.getMessageManager().getMessage("fixall_container_error", true));
+            }
+        });
+
+        if (players.isEmpty()) {
+            finishOnline.run();
+            return;
+        }
+
+        for (Player online : players) {
+            Runnable finished = () -> {
+                if (remaining.decrementAndGet() == 0) finishOnline.run();
+            };
+            SchedulerUtil.runPlayer(plugin, online, () -> {
+                try {
+                    if (online.isOnline()) {
                         int[] mainResult = fixer.fixInventory(online.getInventory());
                         int[] enderResult = fixer.fixInventory(online.getEnderChest());
-                        totalRods += mainResult[0] + enderResult[0];
-                        totalBaits += mainResult[1] + enderResult[1];
-                        totalFish += mainResult[2] + enderResult[2];
-                        playerCount++;
-                    } catch (Exception ex) {
-                        plugin.getLogger().warning("fixall: failed to fix inventory of "
-                                + online.getName() + ": " + ex.getMessage());
+                        totalRods.addAndGet(mainResult[0] + enderResult[0]);
+                        totalBaits.addAndGet(mainResult[1] + enderResult[1]);
+                        totalFish.addAndGet(mainResult[2] + enderResult[2]);
+                        playerCount.incrementAndGet();
                     }
-                    index++;
-                    processed++;
+                } catch (Exception ex) {
+                    plugin.getLogger().warning("fixall: failed to fix inventory of "
+                            + online.getName() + ": " + ex.getMessage());
+                } finally {
+                    finished.run();
                 }
-
-                if (index >= players.size()) {
-                    try {
-                        cancel();
-                        Map<String, String> onlinePh = Map.of(
-                                "%players%", String.valueOf(playerCount),
-                                "%rods%", String.valueOf(totalRods),
-                                "%baits%", String.valueOf(totalBaits),
-                                "%fish%", String.valueOf(totalFish));
-                        player.sendMessage(plugin.getMessageManager()
-                                .getMessage("fixall_done_online", true, onlinePh));
-
-                        task.runTaskTimer(plugin, 0L, 1L);
-                    } catch (Exception ex) {
-                        plugin.getLogger().severe("fixall: failed to start ContainerFixTask: "
-                                + ex.getMessage());
-                        player.sendMessage(plugin.getMessageManager()
-                                .getMessage("fixall_container_error", true));
-                    }
-                }
-            }
-        }.runTaskTimer(plugin, 0L, 1L);
+            }, finished);
+        }
     }
 
     private void handleGiveRod(Player player, String rodId) {

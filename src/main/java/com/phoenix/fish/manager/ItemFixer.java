@@ -8,7 +8,11 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.block.DoubleChest;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.BlockInventoryHolder;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -101,6 +105,16 @@ public class ItemFixer {
     public int[] fixInventory(Inventory inv) {
         if (inv == null)
             return new int[] { 0, 0, 0 };
+        InventoryHolder holder = inv.getHolder();
+        // Foreign/custom plugin GUIs must never be rewritten. Only player
+        // inventories (incl. ender chests), block containers and double chests
+        // are safe targets for automatic item fixes.
+        if (holder != null
+                && !(holder instanceof Player)
+                && !(holder instanceof BlockInventoryHolder)
+                && !(holder instanceof DoubleChest)) {
+            return new int[] { 0, 0, 0 };
+        }
         return fixContents(inv.getContents(), inv);
     }
 
@@ -150,7 +164,12 @@ public class ItemFixer {
         if (isBait)
             return fixBait(itemInHand, meta);
 
-        if (itemInHand.getType() == Material.FISHING_ROD) {
+        // Only auto-adopt rods with a non-zero custom model data. CMD 0 is
+        // indistinguishable from vanilla rods and foreign plugin GUI rods
+        // (e.g. menu icons made of FISHING_ROD) — those must never be
+        // rewritten into our default rod. Real PhoenixFish rods always carry
+        // the rodKey PDC (checked above), even default_rod with CMD 0.
+        if (itemInHand.getType() == Material.FISHING_ROD && ItemUtils.getCMD(itemInHand) > 0) {
             ConfigurationSection rodSec = findRodByItem(itemInHand);
             if (rodSec != null) {
                 double luck = rodSec.getDouble("luck-multiplier", 1.0);

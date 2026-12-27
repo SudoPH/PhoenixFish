@@ -2,6 +2,7 @@ package com.phoenix.fish.manager;
 
 import com.phoenix.fish.PhoenixFish;
 import com.phoenix.fish.task.TournamentTask;
+import com.phoenix.fish.util.SchedulerUtil;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
@@ -10,7 +11,6 @@ import org.bukkit.boss.BarStyle;
 import org.bukkit.boss.BossBar;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -35,7 +35,7 @@ public class TournamentManager {
     private volatile BossBar bossBar;
 
     private TournamentTask tournamentTask;
-    private BukkitTask bukkitTask;
+    private SchedulerUtil.TaskHandle bukkitTask;
 
     private volatile boolean enabled;
 
@@ -84,7 +84,7 @@ public class TournamentManager {
                 long delayTicks = calculateDelayTicksForToday(time);
                 if (delayTicks >= 0) {
                     long periodTicks = 24L * 60 * 60 * 20;  // 24 saat (ticks)
-                    Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+                    SchedulerUtil.runGlobalTimer(plugin, () -> {
                         if (!active) {
                             start(duration);
                             plugin.getLogger().info("Scheduled daily tournament started (duration: "
@@ -109,7 +109,7 @@ public class TournamentManager {
                 long delayTicks = calculateWeeklyDelayTicks(dayOfWeek, time);
                 if (delayTicks >= 0) {
                     long periodTicks = 7L * 24 * 60 * 60 * 20;  // 7 gün (ticks)
-                    Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+                    SchedulerUtil.runGlobalTimer(plugin, () -> {
                         if (!active) {
                             start(duration);
                             plugin.getLogger().info("Scheduled weekly tournament started on "
@@ -220,13 +220,26 @@ public class TournamentManager {
 
         this.bossBar = Bukkit.createBossBar(legacyTitle, BarColor.BLUE, BarStyle.SEGMENTED_10);
         this.bossBar.setProgress(1.0);
+        final BossBar bar = this.bossBar;
 
         for (Player player : Bukkit.getOnlinePlayers()) {
-            bossBar.addPlayer(player);
+            // Bossbar viewer list touches the player's connection — run on the
+            // player's own scheduler so it is Folia-safe.
+            SchedulerUtil.runPlayer(plugin, player, () -> {
+                if (this.bossBar == bar) bar.addPlayer(player);
+            });
         }
 
         this.tournamentTask = new TournamentTask(plugin, durationMinutes);
-        this.bukkitTask = this.tournamentTask.runTaskTimer(plugin, 0L, 20L);
+        this.bukkitTask = SchedulerUtil.runGlobalTimer(plugin, () -> {
+            TournamentTask task = this.tournamentTask;
+            if (task == null) return;
+            if (!task.tick()) {
+                SchedulerUtil.TaskHandle handle = this.bukkitTask;
+                this.bukkitTask = null;
+                if (handle != null) handle.cancel();
+            }
+        }, 0L, 20L);
     }
 
     public synchronized void stop(boolean giveRewards) {
@@ -241,9 +254,10 @@ public class TournamentManager {
         }
         tournamentTask = null;
 
-        if (bossBar != null) {
-            bossBar.removeAll();
-            bossBar = null;
+        BossBar oldBar = bossBar;
+        bossBar = null;
+        if (oldBar != null) {
+            try { oldBar.removeAll(); } catch (Throwable ignored) { }
         }
 
         if (giveRewards) {
@@ -306,16 +320,21 @@ public class TournamentManager {
         if (bossBar == null || currentLeaderUUID == null)
             return;
 
-        Player topPlayer = Bukkit.getPlayer(currentLeaderUUID);
-        if (topPlayer == null)
-            return;
+        // Serialize bossbar mutations on the global region/main thread (Folia-safe).
+        SchedulerUtil.runGlobal(plugin, () -> {
+            BossBar bar = bossBar;
+            UUID leaderId = currentLeaderUUID;
+            if (bar == null || leaderId == null) return;
+            Player topPlayer = Bukkit.getPlayer(leaderId);
+            if (topPlayer == null) return;
 
-        String titleTemplate = plugin.getMessageManager().getPlainMessage("tournament_bossbar_progress");
-        String titleStr = titleTemplate.replace("%leader%", topPlayer.getName())
-                .replace("%score%", String.valueOf(currentLeaderScore));
+            String titleTemplate = plugin.getMessageManager().getPlainMessage("tournament_bossbar_progress");
+            String titleStr = titleTemplate.replace("%leader%", topPlayer.getName())
+                    .replace("%score%", String.valueOf(currentLeaderScore));
 
-        String legacyTitle = legacySerializer.serialize(miniMessage.deserialize(titleStr));
-        bossBar.setTitle(legacyTitle);
+            String legacyTitle = legacySerializer.serialize(miniMessage.deserialize(titleStr));
+            bar.setTitle(legacyTitle);
+        });
     }
 
     public Map<UUID, Integer> getTopPlayers(int limit) {
@@ -343,53 +362,58 @@ public class TournamentManager {
             return;
         }
 
-        Bukkit.broadcast(plugin.getMessageManager().getMessage("tournament_end_announcement", true));
+        SchedulerUtil.runGlobal(plugin, () -> {
+            Bukkit.broadcast(plugin.getMessageManager().getMessage("tournament_end_announcement", true));
 
-        int rank = 1;
-        for (Map.Entry<UUID, Integer> entry : top3.entrySet()) {
-            UUID uuid = entry.getKey();
-            int score = entry.getValue();
-            Player player = Bukkit.getPlayer(uuid);
+            int rank = 1;
+            for (Map.Entry<UUID, Integer> entry : top3.entrySet()) {
+                UUID uuid = entry.getKey();
+                int score = entry.getValue();
+                Player player = Bukkit.getPlayer(uuid);
 
-            String playerName = (player != null)
-                    ? player.getName()
-                    : plugin.getMessageManager().getPlainMessage("tournament_unknown_player");
+                String playerName = (player != null)
+                        ? player.getName()
+                        : plugin.getMessageManager().getPlainMessage("tournament_unknown_player");
 
-            Map<String, String> ph = new java.util.HashMap<>();
-            ph.put("%rank%", String.valueOf(rank));
-            ph.put("%player%", playerName);
-            ph.put("%score%", String.valueOf(score));
-            Bukkit.broadcast(plugin.getMessageManager().getMessage("tournament_winner_line", true, ph));
+                Map<String, String> ph = new java.util.HashMap<>();
+                ph.put("%rank%", String.valueOf(rank));
+                ph.put("%player%", playerName);
+                ph.put("%score%", String.valueOf(score));
+                Bukkit.broadcast(plugin.getMessageManager().getMessage("tournament_winner_line", true, ph));
 
-            String rewardPath = "tournament.rewards." + rank;
+                String rewardPath = "tournament.rewards." + rank;
 
-            if (plugin.getConfig().contains(rewardPath + ".commands")) {
-                for (String cmd : plugin.getConfig().getStringList(rewardPath + ".commands")) {
-                    String executedCmd = cmd.replace("%player%", playerName);
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), executedCmd);
-                }
-            }
-
-            if (plugin.getConfig().contains(rewardPath + ".item")) {
-                String base64Item = plugin.getConfig().getString(rewardPath + ".item");
-                ItemStack rewardItem = ItemUtils.base64ToItem(base64Item);
-
-                if (rewardItem != null) {
-                    if (player != null && player.isOnline()) {
-                        Map<Integer, ItemStack> overflow = player.getInventory().addItem(rewardItem);
-                        for (ItemStack drop : overflow.values()) {
-                            player.getWorld().dropItemNaturally(player.getLocation(), drop);
-                        }
-                    } else {
-                        // M-3 FIX: previously silent. Log so admin knows the item was undeliverable.
-                        plugin.getLogger().warning("Tournament rank " + rank
-                                + " winner " + playerName + " is offline — item reward NOT delivered. "
-                                + "Manually give it to the player if needed.");
+                if (plugin.getConfig().contains(rewardPath + ".commands")) {
+                    for (String cmd : plugin.getConfig().getStringList(rewardPath + ".commands")) {
+                        String executedCmd = cmd.replace("%player%", playerName);
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), executedCmd);
                     }
                 }
+
+                if (plugin.getConfig().contains(rewardPath + ".item")) {
+                    String base64Item = plugin.getConfig().getString(rewardPath + ".item");
+                    ItemStack rewardItem = ItemUtils.base64ToItem(base64Item);
+
+                    if (rewardItem != null) {
+                        final int rankFinal = rank;
+                        if (player != null && player.isOnline()) {
+                            // Inventory + drop must happen on the player's region thread on Folia.
+                            SchedulerUtil.runPlayer(plugin, player, () -> {
+                                Map<Integer, ItemStack> overflow = player.getInventory().addItem(rewardItem);
+                                for (ItemStack drop : overflow.values()) {
+                                    player.getWorld().dropItemNaturally(player.getLocation(), drop);
+                                }
+                            });
+                        } else {
+                            plugin.getLogger().warning("Tournament rank " + rankFinal
+                                    + " winner " + playerName + " is offline — item reward NOT delivered. "
+                                    + "Manually give it to the player if needed.");
+                        }
+                    }
+                }
+                rank++;
             }
-            rank++;
-        }
+        });
     }
 
     public BossBar getBossBar() {

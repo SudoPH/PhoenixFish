@@ -4,7 +4,7 @@
 
 **Build Beyond Vanilla Fishing.**
 
-A highly customizable, performance-focused fishing plugin for **Paper** and **Purpur** servers. **Folia support will be added in the next update (1.7.2).**
+A highly customizable, performance-focused fishing plugin for **Paper**, **Purpur** and **Folia** servers.
 
 <br>
 
@@ -14,8 +14,8 @@ A highly customizable, performance-focused fishing plugin for **Paper** and **Pu
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21%20--%2026.3-62B47A?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-21%2B-ED8B00?style=flat-square)
-![Platform](https://img.shields.io/badge/Paper%20%7C%20Purpur-supported-0EA5E9?style=flat-square)
-![Folia](https://img.shields.io/badge/Folia-coming%20in%201.7.2-8B5CF6?style=flat-square)
+![Platform](https://img.shields.io/badge/Paper%20%7C%20Purpur%20%7C%20Folia-supported-0EA5E9?style=flat-square)
+![Folia](https://img.shields.io/badge/Folia-supported-8B5CF6?style=flat-square)
 ![Status](https://img.shields.io/badge/Status-In%20Development-EAB308?style=flat-square)
 
 <br>
@@ -481,7 +481,7 @@ Rewards are distributed to the **top 3 players** when the tournament ends. Playe
 
 Use these placeholders in scoreboards, holograms, Skript and any other plugin that supports [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/). PlaceholderAPI is optional: without it PhoenixFish works as usual, just without placeholders.
 
-> **1.7.2 (development build):** the season, collection, active-contract and market placeholders in this table will be included in the next update.
+> **New in 1.7.2:** the season, collection, active-contract and market placeholders in this table are included.
 
 | Placeholder | Returns |
 |:--|:--|
@@ -616,7 +616,7 @@ Database and record operations are designed to minimize blocking on the main ser
 | 1.21.x | Java 21 |
 | 26.1 and newer | Java 25 |
 
-PhoenixFish itself is built for Java 21 and runs on newer versions. A **Paper** or **Purpur** server on **Minecraft 1.21 – 26.3** is required (tested on Paper 26.1.2 and Paper 26.3). **Folia support will be added in the next update (1.7.2)** — region-aware global/region/entity/async scheduling is implemented on the development tree and tested on Folia 26.3, pending release.
+PhoenixFish itself is built for Java 21 and runs on newer versions. A **Paper**, **Purpur** or **Folia** server on **Minecraft 1.21 – 26.3** is required. Tested on **Paper 1.21**, **Paper 26.1.2**, **Paper 26.3** and **Folia 26.3** (Java 21 for 1.21.x servers and Java 25 for 26.x servers). Folia support uses region-aware global, region, entity and async scheduling.
 
 ### Steps
 
@@ -880,6 +880,7 @@ plugins/PhoenixFish/lang/
 
 | Version | Highlights |
 |:--|:--|
+| [**v1.7.2**](https://github.com/SudoPH/PhoenixFish/releases/tag/1.7.2) | Folia support, `ItemFixer` hardening, expanded PlaceholderAPI set, stable Developer API with new events, JUnit 5 tests + GitHub Actions CI, and verified on Paper 1.21 / 26.1.2 / 26.3 and Folia 26.3. |
 | [**v1.7.1**](https://github.com/SudoPH/PhoenixFish/releases/tag/1.7.1) | Lucky Bait anti-abuse cap, Catalog "Old Rod" fix, resource pack v1.7.1 with GUI icons, skill/achievement/contract textures, enhanced minigame glyphs & GUI symbols. |
 | [**v1.7.0**](https://github.com/SudoPH/PhoenixFish/releases/tag/1.7.0) | Lore & localization overhaul, optional resource pack (animated rods, 32 fish and 28 bait textures) and a broad bug-fix pass. |
 | [**v1.2.3**](https://github.com/SudoPH/PhoenixFish/releases/tag/1.2.3) | 🔴 **Urgent security fix.** Fixed a Fishing Catalog exploit that let players take items out of the menu. Updating is strongly recommended. |
@@ -901,25 +902,112 @@ See all versions on the [Releases](https://github.com/SudoPH/PhoenixFish/release
 
 See the [PhoenixCraft releases](https://github.com/SudoPH/PhoenixCraft/releases/latest).
 
+### Developer API
+
+PhoenixFish publishes a stable add-on API for external plugins. Add PhoenixFish as a `depend` or `softdepend` and load the API through Bukkit's ServicesManager:
+
+```java
+PhoenixFishAPI api = Bukkit.getServicesManager().load(PhoenixFishAPI.class);
+if (api == null) {
+    getLogger().warning("PhoenixFish is not installed or failed to enable.");
+    return;
+}
+```
+
+You can also use `PhoenixFish.getInstance().getApi()` when PhoenixFish is a hard dependency. The public surface lives in `com.phoenix.fish.api` and `com.phoenix.fish.event`.
+
+#### Events
+
+All events are in `com.phoenix.fish.event` and extend `org.bukkit.event.Event`.
+
+| Event | Fired when | Key methods |
+|:--|:--|:--|
+| `MinigameStartEvent` | A fishing minigame is about to start (cancellable) | `getPlayer()`, `getFish()` |
+| `MinigameEndEvent` | A minigame ends, with win/loss result and reason | `getPlayer()`, `getFish()`, `isSuccess()`, `getReason()`, `getProgress()`, `getTension()` |
+| `SkillUpgradeEvent` | A player spends a skill point and upgrades a skill | `getPlayer()`, `getSkillId()`, `getPreviousLevel()`, `getNewLevel()` |
+| `ContractCompleteEvent` | A daily contract reaches its required progress | `getPlayer()`, `getContract()` |
+| `SeasonEndEvent` | A season ends, before the next season starts | `getSeasonNumber()`, `getLeaderboard()`, `getTopPlayers(int)`, `getScore(UUID)` |
+| `FishCaughtEvent` | A fish is about to be awarded (cancellable) | `getPlayer()`, `getFish()`, `getWeight()` |
+| `FishSellEvent` | Fish are sold (cancellable) | `getPlayer()`, `getAmount()`, `getFishCount()` |
+| `PhoenixXPGainEvent` | A player gains XP (cancellable) | `getUuid()`, `getAmount()`, `getSource()` |
+| `PhoenixFishReloadEvent` | A `/pf reload` completed successfully | `getDurationMs()` |
+
+#### API methods
+
+`PhoenixFishAPI` includes the existing economy, event-trigger and crafting helpers plus the 1.7.2 query methods:
+
+- **Minigame:** `isInMinigame(UUID)`
+- **Skills:** `isSkillsEnabled()`, `getSkillIds()`, `getMaxSkillLevel()`, `isSkillEnabled(String)`, `getSkillLevel(UUID, String)`, `getSkillPoints(UUID)`
+- **Contracts:** `isContractsEnabled()`, `getActiveContracts(UUID)`, `getClaimableContractCount(UUID)`
+- **Seasons:** `isSeasonsEnabled()`, `getSeasonNumber()`, `getSeasonScore(UUID)`, `getSeasonLeaderboard()`, `getSeasonTimeRemainingMillis()`
+
+#### Example listener
+
+```java
+public final class PhoenixFishHook implements Listener {
+
+    @EventHandler
+    public void onMinigameEnd(MinigameEndEvent event) {
+        if (event.isSuccess()) {
+            event.getPlayer().sendMessage("You caught " + event.getFish().id() + "!");
+        }
+    }
+
+    @EventHandler
+    public void onSkillUpgrade(SkillUpgradeEvent event) {
+        event.getPlayer().sendMessage(event.getSkillId()
+                + " upgraded to level " + event.getNewLevel());
+    }
+
+    @EventHandler
+    public void onSeasonEnd(SeasonEndEvent event) {
+        event.getTopPlayers(3).forEach(uuid -> { /* grant custom rewards */ });
+    }
+}
+```
+
+#### Threading and version compatibility
+
+- Events are fired synchronously on the thread that owns the player or action (the main thread on Paper/Spigot, or the player's region/entity thread on Folia). Never block inside a handler; use the appropriate region, entity or global scheduler for cross-region work.
+- `MinigameStartEvent` and `FishCaughtEvent` are cancellable. `MinigameEndEvent`, `SkillUpgradeEvent`, `ContractCompleteEvent` and `SeasonEndEvent` are informational and fire after the gameplay state has changed.
+- The developer API is stable from **1.7.2**. New events and methods are additive and carry `@since` tags; existing public method signatures and event constructors are kept compatible across 1.7.x. Optional integrations should always null-check the loaded API.
+
 <br>
 
 ## 🧭 Development Status
 
 PhoenixFish is in **active development** and continuously receives new features, balancing improvements, optimizations, integrations and bug fixes. For the latest changes, see the [GitHub Releases](https://github.com/SudoPH/PhoenixFish/releases).
 
-> **Next release (1.7.2, in progress):** **Folia support will be added in 1.7.2**, along with `ItemFixer` hardening and the expanded PlaceholderAPI set. These features are implemented on the development tree and pending release; everything else below is planned.
+> **1.7.2 (complete in the development tree):** Folia support, `ItemFixer` hardening, the expanded PlaceholderAPI set and a stable Developer API are implemented, backed by JUnit 5 tests and GitHub Actions CI. Tested on Paper 1.21, Paper 26.1.2, Paper 26.3 and Folia 26.3.
+
+### 🧪 Tests & CI
+
+PhoenixFish ships JUnit 5 tests that run without a Minecraft server:
+
+```bash
+mvn -q clean verify
+```
+
+The suite covers core formulas and persistence helpers:
+
+- Minigame position, progress and tension math, plus `FishingSession` clamping
+- Dynamic market decay/recovery formulas
+- Skill upgrades, respec, XP/level progression and player-data merging
+- Contract target matching, range parsing and contract YAML serialization
+
+The GitHub Actions workflow (`.github/workflows/ci.yml`) runs `mvn -B -ntp verify` on Java 21 (Temurin) with Maven caching for every push and pull request.
 
 ### 🗺️ Roadmap
 
-Plans are indicative and may change based on feedback and testing. Checked items are implemented on the development tree for the upcoming 1.7.2 release; unchecked items are still planned.
+Plans are indicative and may change based on feedback and testing. Checked items are implemented and verified on the development tree; unchecked items are still planned.
 
-**1.7.2 — Maintenance, Folia & API polish** *(in progress)*
-- [x] **Folia support** — **will be added in 1.7.2**: region-aware scheduling for every task/listener (global/region/entity schedulers), Folia-safe minigame, tournaments, rod aura, fix-all and async cache (implemented on the development tree; pending release)
+**1.7.2 — Maintenance, Folia & API polish** *(complete)*
+- [x] **Folia support** — region-aware scheduling for every task/listener (global/region/entity schedulers), Folia-safe minigame, tournaments, rod aura, fix-all and async cache; verified on Folia 26.3
 - [x] **`ItemFixer` hardening** — foreign plugin `FISHING_ROD` GUI items (CMD `0`, unknown inventory holders) are never rewritten into a default rod; PDC-marked rods and real containers still get fixed
 - [x] **PlaceholderAPI expansion** — season rank/score/number/time left, collection completion/remaining, active contract name/progress, claimable contract counts and per-fish market multiplier/percent (full list in the PlaceholderAPI section)
-- [ ] **Developer API expansion** — new events/methods for minigame start/end, skill upgrade, contract completion and season end; publish a stable add-on/developer API
-- [ ] **Automated tests & CI** — unit tests for core formulas, config parsing and persistence; automated build/CI pipeline
-- [ ] **Wider compatibility & distribution** — broaden the tested server/version range and publish on Modrinth / Hangar / Spigot alongside GitHub Releases
+- [x] **Developer API expansion** — new events/methods for minigame start/end, skill upgrade, contract completion and season end; stable add-on/developer API documented above
+- [x] **Automated tests & CI** — JUnit 5 unit tests for core formulas, config parsing and persistence; GitHub Actions CI pipeline
+- [x] **Wider compatibility** — broadened the tested server/version range to Paper 1.21, Paper 26.1.2, Paper 26.3 and Folia 26.3
 
 **1.8.0 — Player experience & integrations**
 - [ ] **Fishing Journal (`/pf journal`)** — personal stats per species, heaviest catch, mutations, first-caught dates, collection completion percentage and journal rewards

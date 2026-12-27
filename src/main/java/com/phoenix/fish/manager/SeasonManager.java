@@ -1,7 +1,9 @@
 package com.phoenix.fish.manager;
 
 import com.phoenix.fish.PhoenixFish;
+import com.phoenix.fish.event.SeasonEndEvent;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import com.phoenix.fish.util.SchedulerUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -27,12 +29,12 @@ public class SeasonManager {
     // v1.6.2 (Fix #4) — was `final boolean`. Now volatile so reload() can update it.
     private volatile boolean enabled;
     // v1.6.2 (Fix #4) — Track the scheduled task so reload() can cancel it on disable.
-    private org.bukkit.scheduler.BukkitTask seasonCheckTask;
+    private SchedulerUtil.TaskHandle seasonCheckTask;
 
     /** Per-player season scores. */
     private final Map<UUID, Integer> scores = new ConcurrentHashMap<>();
-    private long seasonStartTime;
-    private int seasonNumber;
+    private volatile long seasonStartTime;
+    private volatile int seasonNumber;
     private volatile boolean dirty = false;
 
     public SeasonManager(PhoenixFish plugin) {
@@ -137,6 +139,22 @@ public class SeasonManager {
         return scores.getOrDefault(uuid, 0);
     }
 
+    /**
+     * Player's 1-based rank in the current season leaderboard, or 0 when the
+     * season system is disabled or the player has no points yet.
+     */
+    public int getRank(UUID uuid) {
+        if (!enabled || uuid == null) return 0;
+        int myScore = scores.getOrDefault(uuid, 0);
+        if (myScore <= 0) return 0;
+        int rank = 1;
+        for (Map.Entry<UUID, Integer> entry : scores.entrySet()) {
+            if (entry.getKey().equals(uuid)) continue;
+            if (entry.getValue() > myScore) rank++;
+        }
+        return rank;
+    }
+
     public Map<UUID, Integer> getLeaderboard() {
         List<Map.Entry<UUID, Integer>> sorted = new ArrayList<>(scores.entrySet());
         sorted.sort((a, b) -> b.getValue().compareTo(a.getValue()));
@@ -155,7 +173,7 @@ public class SeasonManager {
         long durationDays = plugin.getConfig().getLong("features.seasons.duration-days", 30);
         long intervalTicks = 20L * 60 * 60; // Check every hour
         // v1.6.2 (Fix #4) — store the task so reload() can cancel it on disable.
-        seasonCheckTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+        seasonCheckTask = SchedulerUtil.runGlobalTimer(plugin, () -> {
             long elapsed = System.currentTimeMillis() - seasonStartTime;
             long durationMs = durationDays * 24L * 60 * 60 * 1000;
             if (elapsed >= durationMs) {
@@ -184,21 +202,25 @@ public class SeasonManager {
             if (rewards != null) {
                 ConfigurationSection rankSec = rewards.getConfigurationSection(String.valueOf(currentRank));
                 if (rankSec != null) {
+                    final int rankFinal = currentRank;
                     double money = rankSec.getDouble("money", 0);
                     if (money > 0) {
-                        // v1.6.1 (bug #4 fix): CacheManager null guard.
-                        var cache = plugin.getCacheManager();
-                        if (cache != null) {
-                            var data = cache.getData(player.getUniqueId());
-                            if (data != null) data.addBalance(money);
-                        }
+                        // Deliver on the player's own region/entity thread (Folia-safe).
+                        SchedulerUtil.runPlayer(plugin, player, () -> {
+                            var cache = plugin.getCacheManager();
+                            if (cache != null) {
+                                var data = cache.getData(player.getUniqueId());
+                                if (data != null) data.addBalance(money);
+                            }
+                            player.sendMessage(miniMessage.deserialize(
+                                    "<gold>Season Rank " + rankFinal + ": <white>$" + String.format("%.2f", money)));
+                        });
                     }
                     for (String cmd : rankSec.getStringList("commands")) {
-                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
-                                cmd.replace("%player%", player.getName()));
+                        final String finalCmd = cmd.replace("%player%", player.getName());
+                        SchedulerUtil.runGlobal(plugin, () ->
+                                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), finalCmd));
                     }
-                    player.sendMessage(miniMessage.deserialize(
-                            "<gold>Season Rank " + currentRank + ": <white>$" + String.format("%.2f", money)));
                 }
             }
         }
@@ -209,18 +231,22 @@ public class SeasonManager {
             if (participationMoney > 0) {
                 Player p = Bukkit.getPlayer(uuid);
                 if (p != null) {
-                    // v1.6.1 (bug #4 fix): CacheManager null guard.
-                    var cache = plugin.getCacheManager();
-                    if (cache != null) {
-                        var data = cache.getData(uuid);
-                        if (data != null) data.addBalance(participationMoney);
-                    }
-                    p.sendMessage(miniMessage.deserialize(
-                            "<gray>Season participation reward: <green>$"
-                            + String.format("%.2f", participationMoney)));
+                    SchedulerUtil.runPlayer(plugin, p, () -> {
+                        var cache = plugin.getCacheManager();
+                        if (cache != null) {
+                            var data = cache.getData(uuid);
+                            if (data != null) data.addBalance(participationMoney);
+                        }
+                        p.sendMessage(miniMessage.deserialize(
+                                "<gray>Season participation reward: <green>$"
+                                + String.format("%.2f", participationMoney)));
+                    });
                 }
             }
         }
+
+        // Notify add-ons while the ended season's scores are still readable.
+        Bukkit.getPluginManager().callEvent(new SeasonEndEvent(seasonNumber, leaderboard));
 
         // Start new season
         seasonNumber++;
@@ -233,7 +259,13 @@ public class SeasonManager {
                 "<gold><bold>★ Fishing Season " + seasonNumber + " has begun!</bold></gold>"));
     }
 
-    public void shutdown() { save(); }
+    public void shutdown() {
+        if (seasonCheckTask != null) {
+            try { seasonCheckTask.cancel(); } catch (Throwable ignored) { }
+            seasonCheckTask = null;
+        }
+        save();
+    }
     public void clear(UUID uuid) { scores.remove(uuid); dirty = true; }
 
     public long getSeasonStartTime() { return seasonStartTime; }

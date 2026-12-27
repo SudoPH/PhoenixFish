@@ -1,6 +1,7 @@
 package com.phoenix.fish.manager;
 
 import com.phoenix.fish.PhoenixFish;
+import com.phoenix.fish.util.MarketMath;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -141,10 +142,7 @@ public class MarketManager {
         double current = multipliers.getOrDefault(key, 1.0);
 
         // Her satış için decay uygula (amount kadar)
-        for (int i = 0; i < amountSold; i++) {
-            current *= decayRate;
-        }
-        current = Math.max(minMult, current);
+        current = MarketMath.applyDecay(current, amountSold, decayRate, minMult);
         multipliers.put(key, current);
         dirty = true;
     }
@@ -163,18 +161,8 @@ public class MarketManager {
         double maxMult = plugin.getConfig().getDouble("features.dynamic-pricing.max-multiplier", 1.5);
 
         for (Map.Entry<String, Double> entry : multipliers.entrySet()) {
-            double current = entry.getValue();
-            for (long h = 0; h < hoursPassed; h++) {
-                // 1.0'dan uzaklaşıyorsa normale çek
-                if (current < 1.0) {
-                    current += recoveryRate;
-                    if (current > 1.0) current = 1.0;
-                } else if (current > 1.0) {
-                    current -= recoveryRate;
-                    if (current < 1.0) current = 1.0;
-                }
-            }
-            entry.setValue(Math.min(maxMult, Math.max(0.1, current)));
+            entry.setValue(MarketMath.applyRecovery(entry.getValue(), hoursPassed,
+                    recoveryRate, maxMult));
         }
         lastRecoveryTime = now;
         dirty = true;

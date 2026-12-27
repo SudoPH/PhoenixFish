@@ -122,22 +122,23 @@ public final class FishRewardHelper {
 
         FishCaughtEvent caughtEvent = new FishCaughtEvent(player, fish, weight);
 
-        if (Bukkit.isPrimaryThread()) {
+        if (SchedulerUtil.isEntityThread(player)) {
+            // Already on Paper's main thread or the player's Folia region thread.
             Bukkit.getPluginManager().callEvent(caughtEvent);
         } else {
             CompletableFuture<Void> fired = new CompletableFuture<>();
-            Bukkit.getScheduler().runTask(plugin, () -> {
+            SchedulerUtil.runPlayer(plugin, player, () -> {
                 try {
                     Bukkit.getPluginManager().callEvent(caughtEvent);
                     fired.complete(null);
                 } catch (Throwable t) {
                     fired.completeExceptionally(t);
                 }
-            });
+            }, () -> fired.completeExceptionally(new IllegalStateException("player retired")));
             try {
-                fired.join();
+                fired.get(5, java.util.concurrent.TimeUnit.SECONDS);
             } catch (Throwable t) {
-                plugin.getLogger().warning("FishCaughtEvent dispatch failed on main thread: "
+                plugin.getLogger().warning("FishCaughtEvent dispatch failed on entity/main thread: "
                         + t.getMessage());
             }
         }
